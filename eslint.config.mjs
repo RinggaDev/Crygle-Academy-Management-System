@@ -5,7 +5,7 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", "reference/**", "private-data/**", "crygle-academy/**"],
+    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", "reference/**", "private-data/**"],
   },
 ];
 

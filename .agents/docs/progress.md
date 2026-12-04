@@ -4,11 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 0 (scaffold) complete at repo root on branch `task-0-scaffold`; waiting on local `supabase start` Docker image pulls (T0-6) and PM approval before Task 1.
+Phase: Task 0 (scaffold) complete (T0-1 to T0-11 all pass). Ready for Task 1 on PM approval.
 
 ## Done
 
-- [x] Task 0: Scaffold at repo root (Next.js, TypeScript, Tailwind, shadcn/ui button, Vitest, folder layout, placeholders, Git branch `task-0-scaffold`, README setup) — pending `supabase start` / `db reset` (T0-6)
+- [x] Task 0: Scaffold at repo root (Next.js, TypeScript, Tailwind 4, shadcn/ui button, Vitest, Supabase local, folder layout, placeholders, Git branch `task-0-scaffold`, README setup) — T0-1 to T0-11 all pass
 
 - [x] Scope Boundary v1.1 written and agreed
 - [x] Project context documents for the agent (this folder)
@@ -40,6 +40,7 @@ Phase: Task 0 (scaffold) complete at repo root on branch `task-0-scaffold`; wait
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-04 | Task 0 complete: PM verified `supabase start`, `supabase db reset`, `supabase stop` (T0-6 pass); all T0-1..T0-11 checks pass |
 | 2026-12-04 | Tracked `.agents/` in Git (`!.agents/`), upgraded to Tailwind CSS `4.3.5` + `@tailwindcss/postcss`, removed leftover `crygle-academy/`, verified `pnpm lint`, `typecheck`, `test`, `build`, and `dev` (`/`, `/daftar`, `/dashboard` -> 200); `supabase start` failed pulling Docker images (`T0-6` not verified yet) |
 | 2026-12-04 | Moved app from `crygle-academy/` to repo root, initialized Git (`main` + `task-0-scaffold`), fixed `page.tsx` links, initialized Supabase (`config.jsonc` + `seed.sql`), verified `/`, `/daftar`, `/dashboard` return 200; `supabase start` stalled on Docker image pull (T0-6 not verified yet) |
 | 2026-12-03 | Task 0 scaffolded in `crygle-academy/`: lint, typecheck, 6 money tests, and webpack build pass; Supabase local (T0-6) not verified yet |

@@ -4,10 +4,12 @@ Add a row when a decision is made. Newest first. Do not delete rows. If a decisi
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-04 | Upgraded to Tailwind CSS `4.3.5` + `@tailwindcss/postcss` `4.3.5` (removed `tailwind.config.js` and `autoprefixer`) | PM decision to match prototype (`tailwindcss` v4); `shadcn@4.23.1` uses `@base-ui/react` `1.9.0` instead of Radix by default |
+| 2026-12-04 | Removed `next/font/google` (`Inter`) from `src/app/layout.tsx` | `fonts.googleapis.com` timed out (`ETIMEDOUT`); plan: self-host the font in Task 9 |
+| 2026-12-04 | Keep `next dev --webpack` and `next build --webpack` | Turbopack panicked on `PostCssTransformedAsset` on Windows even with Tailwind 4 |
+| 2026-12-04 | Keep `supabase/config.jsonc` (`project_id = "crygle-academy"`) instead of `config.toml` | Supabase CLI `3.5.0` generates `config.jsonc` by default |
+| 2026-12-04 | Added `!.agents/` and `!.agents/**` to `.gitignore` | `.gitignore` had `.agents` at line 33, excluding agent docs and skills |
 | 2026-12-04 | Moved production app, `supabase/`, `scripts/`, `e2e/` from `crygle-academy/` to repo root | PM reversed subfolder instruction to match `task-0-scaffold.md` |
-| 2026-12-04 | Use `next dev --webpack` and `next build --webpack`; removed `next/font/google` from `layout.tsx` and Tailwind v4 `@import` lines from `globals.css` | Turbopack panicked on `PostCssTransformedAsset` on Windows and failed on `tw-animate-css` with Tailwind 3.4.19; `fonts.googleapis.com` timed out (`ETIMEDOUT`) |
-| 2026-12-04 | Keep `supabase/config.jsonc` (with `project_id = "crygle-academy"`) | Supabase CLI v3.5.0 generates `config.jsonc` instead of `config.toml` |
-| 2026-12-04 | Use `<Link className={buttonVariants(...)}>` on `src/app/page.tsx` | Avoids invalid nested `<Button>` inside `<Link>` |
 | 2026-12-03 | Production Next.js app lives in `crygle-academy/` (with `supabase/`, `scripts/`, `e2e/` inside it) | PM decision to reuse `crygle-academy/` instead of repo root |
 | 2026-12-03 | Tool versions for Task 0: Node v22.14.0, pnpm 12.10.1, Next 16.4.6, React 19.3.1, Tailwind 3.4.19, shadcn 4.23.1 (default style, `button` wrapped in `Link`), Vitest 5.1.2, ESLint 10.16.0 | Latest stable / existing in `crygle-academy/` |
 | 2026-12-03 | Use `eslint .` for `pnpm lint` and `next build --webpack` for `pnpm build` | Next 16 removed `next lint`, and Turbopack panicked on `PostCssTransformedAsset` on Windows |

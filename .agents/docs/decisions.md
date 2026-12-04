@@ -1,0 +1,61 @@
+# Decisions log
+
+Add a row when a decision is made. Newest first. Do not delete rows. If a decision changes, add a new row.
+
+| Date | Decision | Reason or note |
+| --- | --- | --- |
+| 2026-12-04 | Moved production app, `supabase/`, `scripts/`, `e2e/` from `crygle-academy/` to repo root | PM reversed subfolder instruction to match `task-0-scaffold.md` |
+| 2026-12-04 | Use `next dev --webpack` and `next build --webpack`; removed `next/font/google` from `layout.tsx` and Tailwind v4 `@import` lines from `globals.css` | Turbopack panicked on `PostCssTransformedAsset` on Windows and failed on `tw-animate-css` with Tailwind 3.4.19; `fonts.googleapis.com` timed out (`ETIMEDOUT`) |
+| 2026-12-04 | Keep `supabase/config.jsonc` (with `project_id = "crygle-academy"`) | Supabase CLI v3.5.0 generates `config.jsonc` instead of `config.toml` |
+| 2026-12-04 | Use `<Link className={buttonVariants(...)}>` on `src/app/page.tsx` | Avoids invalid nested `<Button>` inside `<Link>` |
+| 2026-12-03 | Production Next.js app lives in `crygle-academy/` (with `supabase/`, `scripts/`, `e2e/` inside it) | PM decision to reuse `crygle-academy/` instead of repo root |
+| 2026-12-03 | Tool versions for Task 0: Node v22.14.0, pnpm 12.10.1, Next 16.4.6, React 19.3.1, Tailwind 3.4.19, shadcn 4.23.1 (default style, `button` wrapped in `Link`), Vitest 5.1.2, ESLint 10.16.0 | Latest stable / existing in `crygle-academy/` |
+| 2026-12-03 | Use `eslint .` for `pnpm lint` and `next build --webpack` for `pnpm build` | Next 16 removed `next lint`, and Turbopack panicked on `PostCssTransformedAsset` on Windows |
+| 2026-12-02 | Build priority: 1) standalone registration page and acceptance page, 2) student data, 3) payments, proof form and invoices (wa.me, PDF), 4) schedule (polish later). Then teaching, finance and exports | PM priority |
+| 2026-12-02 | Custom expense categories added by the Founder are in version 1 | Left to the developer to decide. Small feature. |
+| 2026-12-02 | Real student data is entered manually after development, before deployment | No real list is available yet |
+| 2026-12-02 | Mentor profiles (email, enabled switch) are in version 1 | Client answer |
+| 2026-12-02 | Mentor Broadcast tab (group report to copy into WhatsApp) is in version 1 | Client answer |
+| 2026-12-02 | Editing a single bill amount with a written reason is in version 1 | Client answer |
+| 2026-12-02 | Status `stopped` is kept, separate from `rejected` | "Terminated" exists in the Excel file |
+| 2026-12-02 | Fee and class group deadline is set later, but the entry feature is built | Client answer |
+| 2026-12-02 | Unpaid bills of Rp 15.450.000 become opening bills (fake data in mock and prototype) | Students owe this money |
+| 2026-12-02 | Cutover is per month. Opening cash balance is Rp 3.400.000 | Client answer |
+| 2026-12-02 | "UI/UX Design Advance" is entered as UI/UX Design | Client answer |
+| 2026-12-02 | Stack: Next.js (App Router) + TypeScript, Supabase (Singapore), Python only for import | Mid-lightweight, easy to hand off |
+| 2026-11-28 | Roles: Founder, Admin, Mentor. Student later | Scope Boundary |
+| 2026-11-28 | Admin does daily operations. Only Founder: expenses, cash reports, void payments, exports, users, settings, reopen month | Scope Boundary |
+| 2026-11-28 | Month is locked after it ends. Founder can reopen with a written reason | Scope Boundary |
+| 2026-11-28 | Programs: Illustration, UI/UX Design, Web Programming, 3D Design | Scope Boundary |
+| 2026-11-28 | Reports as PDF and Excel (.xlsx) | Scope Boundary |
+| 2026-11-28 | Payments by manual transfer, proof uploaded inside the payment form | Scope Boundary |
+| 2026-11-28 | Public registration page separate from the dashboard, for new students | Scope Boundary |
+| 2026-11-28 | Existing and past students imported once from Excel. Payment history is not imported | Scope Boundary |
+| 2026-11-28 | Client owns and pays for the hosting accounts | Scope Boundary |
+| 2026-11-28 | No support after handoff in version 1 | Scope Boundary |
+
+## Assumptions in force until the PM decides
+
+The agent follows these defaults and does not wait for an answer.
+
+| # | Topic | Default |
+| --- | --- | --- |
+| 1 | Admin edits a single bill amount | Founder only |
+| 2 | Where the status lives | On the enrollment, not the student |
+| 3 | Imported active students with fee 0 | Allowed for import only. Shown as needs review |
+| 4 | Invoice PDF | Only when the bill is fully paid (as in the prototype) |
+| 5 | Required fields on the public form | Student name, guardian, WhatsApp, program, consent |
+| 6 | Month lock | Blocks new, edited and voided payments and expenses dated in a closed month, and bill edits for closed months, until the Founder reopens it |
+| 7 | Opening bills | One per enrollment, cutover month, flagged `is_opening` |
+| 8 | Same student across programs | Matched on normalized name + phone |
+| 9 | Mentors | Login users (profiles) created by the Founder |
+| 10 | Teaching hours field | Free text (prototype `jp`) |
+| 11 | Proof of payment | Uploaded by staff in the payment form. Parent upload is a change request |
+| 12 | Sending invoices | wa.me link with prepared text. Staff send it and attach the PDF by hand. No private download link |
+| 13 | Package manager and test tools | pnpm, Vitest, Playwright, Tailwind and shadcn/ui (as in the prototype) |
+
+## Open questions
+
+- Can Admin edit a single bill amount, or only the Founder? (Default: Founder only.)
+- Confirm the SPEC choices listed under "Points for the PM" in `SPEC.md`.
+- Confirm the choices listed under "Points for the PM" in `04-data-model.md`.

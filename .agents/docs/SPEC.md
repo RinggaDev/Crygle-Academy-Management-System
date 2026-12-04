@@ -1,0 +1,241 @@
+# SPEC: what each feature must do
+
+This file says what the system must do and how we know it is done.
+Read `01-scope.md` (limits) and `03-rules-and-roles.md` (rules) first. This file does not repeat them.
+
+## How to use this file
+
+- Each module has user stories, screens, rules and **Done when** checks. A task is finished only when its checks pass.
+- Checks have IDs (ADM-1, STU-3). Use them in tests and commit messages.
+- The prototype (UI-focus mock) is the reference for screens and labels. If this file and the prototype disagree, this file wins.
+- "Spec choice" marks something the prototype did not decide. The PM confirms it (see "Points for the PM" at the end).
+- UI labels are Indonesian, as in the prototype. Code and docs are English.
+
+## Module status
+
+| # | Module | Spec status |
+| --- | --- | --- |
+| 1 | Admissions | Detailed |
+| 2 | Student data | Detailed |
+| 3 | Class payments | Outline |
+| 4 | Class schedule | Outline |
+| 5 | Teaching | Outline |
+| 6 | Finance and exports | Outline |
+| 7 | Access, users and audit | Outline |
+
+Make an outline detailed just before you build that module.
+
+## Words used here
+
+- **Registration**: what a parent or student sends on the public page. It is kept as it was sent.
+- **Student**: the person (name, guardian, WhatsApp, email, grade).
+- **Enrollment**: a student in one class group, with a monthly fee, a start month and a status. Spec choice: the status lives on the enrollment. One student can have several enrollments.
+- **Class group**: a named class with one mentor, for example a program and time slot.
+
+---
+
+## 1. Admissions
+
+### User stories
+
+- As a parent, I can send a registration without logging in.
+- As an Admin, I see every registration in an inbox, newest first, with its current status.
+- As an Admin, I can approve a registration by choosing a class group, a monthly fee and a start month, so the enrollment becomes active and its first bill is created.
+- As an Admin, I can reject a registration.
+- As an Admin, I can import existing and past students from an Excel file.
+
+### Screens
+
+**1.1 Public registration page** (no login, separate from the dashboard)
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| Student name | yes | |
+| Guardian name | yes | |
+| WhatsApp number | yes | Digits only after cleaning, 9 to 15 digits |
+| Program | yes | One of the four programs |
+| Grade | no | |
+| Mode | no | Online or Offline |
+| Email | no | |
+| Reason for joining | no | |
+| Consent | yes | Checkbox. The server checks it |
+
+Required and optional fields follow the prototype's registration records. Confirm the exact list with the PM.
+
+**1.2 Registration inbox** (Founder, Admin)
+
+- A table of all registrations, newest first. Columns: date, student name, guardian, WhatsApp, program, status.
+- Status is the live status of the linked enrollment. A registration with no enrollment yet shows `Menunggu`.
+- Approved, rejected and stopped registrations stay in the list. A filter by status is available.
+- A detail view shows the original answers, exactly as sent.
+- Actions: **Setujui & aktifkan** (approve), **Reject**.
+
+**1.3 Approve dialog**
+
+- Fields: class group (required), monthly fee (required, whole rupiah, more than 0), start month (default: month of registration).
+- On save: create the student and the enrollment as `Aktif`, then create the bill for the start month (see Class payments).
+
+**1.4 Excel import** (Founder, Admin)
+
+- Upload an .xlsx file, see a preview, then confirm. Nothing is saved before the confirm.
+- The preview shows rows that will be imported, rows that will be skipped, and a reason for each skipped row.
+- Mapping: student name, WhatsApp, status, program. Status `Terminated` becomes `stopped`. "UI/UX Design Advance" becomes UI/UX Design.
+- Skip empty rows, even when they are marked Active.
+- Imported active students have no fee and no class group. They are saved with fee 0 and shown as **needs review** until Admin or Founder fills both (see STU-7).
+- Payment history is not imported.
+
+### Rules
+
+- A registration is stored on its own and never edited. The student record can be edited.
+- A new registration creates a student and an enrollment with status `Menunggu`, no class group and no fee.
+- Duplicate check: the same normalized name, phone and program is not saved twice. Normalize by trimming, lower-casing and keeping digits of the phone.
+- Rate limit: 10 submissions per hour per IP address. Store only a hash of the IP address, never the raw IP.
+- The public page and its tables expose no dashboard data.
+- Approving the same registration twice does nothing the second time.
+- Every approve and reject writes an audit row.
+
+### Done when
+
+- **ADM-1** A parent can submit a valid registration without login, and it appears in the inbox as `Menunggu`.
+- **ADM-2** Missing required fields or missing consent are rejected by the server, not only by the browser.
+- **ADM-3** The same registration sent twice appears once.
+- **ADM-4** The 11th submission from one IP address within an hour is rejected.
+- **ADM-5** Approving with class group, fee and start month creates an active enrollment and the first bill. Approving again changes nothing.
+- **ADM-6** Approve is blocked if the fee is missing or 0, or if no class group is chosen.
+- **ADM-7** Rejecting keeps the registration in the inbox with status `Reject`.
+- **ADM-8** The original answers of a registration never change, even after the student record is edited.
+- **ADM-9** The import preview lists skipped rows with reasons. Cancelling saves nothing.
+- **ADM-10** Importing the same file twice does not create duplicate students.
+- **ADM-11** A Mentor cannot open the inbox or the import. This is enforced on the server.
+
+---
+
+## 2. Student data
+
+### User stories
+
+- As an Admin, I can see all students and enrollments, search them, and filter by status and class group.
+- As an Admin, I can add a student by hand and edit their data.
+- As an Admin, I can change an enrollment status and see its history.
+- As an Admin, I can find enrollments that still need a fee or class group, and fix them.
+
+### Screens
+
+**2.1 Student list** ("Data siswa") (Founder, Admin)
+
+- Columns: student name, guardian, WhatsApp, class group, monthly fee, start month, status, duration.
+- Search by name or WhatsApp. Filters: status, class group, program, needs review.
+- Pagination on the list.
+- Button **Tambah siswa**.
+
+**2.2 Student form**
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| Student name | yes | |
+| Guardian name | yes | |
+| WhatsApp | yes | Keep digits only, 9 to 15 digits |
+| Grade | no | |
+| Class group | when status is `Aktif` or `Lulus` | |
+| Monthly fee | when status is `Aktif` (see STU-7 for imported) | Whole rupiah, from 0 up to 1.000.000.000 |
+| Start month | yes | Format YYYY-MM. Default: current month |
+| Status | yes | `Menunggu`, `Aktif`, `Reject`, `Lulus`, `Nonaktif` |
+| Registration date | no | |
+| Course start date | no | |
+| Finish date | when status is `Lulus` | For `Reject`, `Lulus` and `Nonaktif`, default to today when the status changes |
+
+**2.3 Status history** (in the student form)
+
+- A list of changes: from, to, date and time, finish date.
+
+### Rules
+
+- The same student name in the same class group cannot be added twice. The same name in different class groups is allowed and is a separate enrollment.
+- Date order: registration date <= course start date <= finish date. Break it and the save is refused.
+- Status changes follow `03-rules-and-roles.md`. Every change is saved to the history with a time.
+- A student who was ever `Aktif` or `Lulus` counts as "has taken part", even after a later change.
+- When an enrollment becomes `Aktif` for the first time, the bill for its start month is created, if a fee is set.
+- Phone numbers are never used as an ID.
+- Every create and edit writes an audit row.
+
+**Duration shown in the list**
+
+| Case | Text |
+| --- | --- |
+| Status `Menunggu`, or `Reject` with no participation | Belum mengikuti kelas |
+| Course start date set | Full months and remaining days from the start date to the finish date, or to today if still running |
+| No course start date | Calendar months counted from the start month, inclusive, labeled as based on the start month |
+| Finish date missing for a stopped status | Tanggal selesai belum diisi |
+| Finish date before start date | Show the error text |
+
+### Done when
+
+- **STU-1** The list can be searched by name or WhatsApp and filtered by status and class group.
+- **STU-2** A student cannot be saved without name, guardian and a valid WhatsApp number.
+- **STU-3** Making an enrollment `Aktif` needs a class group and a fee greater than 0, except for imported students (STU-7).
+- **STU-4** Making an enrollment `Lulus` needs a class group and a finish date.
+- **STU-5** The same name in the same class group is refused. The same name in another class group is accepted.
+- **STU-6** Each status change adds a history row with a time. History rows cannot be edited.
+- **STU-7** An imported active student with fee 0 or no class group appears under "needs review". After the fee and class group are entered, the student leaves that list and the bill for the start month is created.
+- **STU-8** Date order is checked on the server. A wrong order is refused with a clear message.
+- **STU-9** Duration text matches the table above for every case. Unit tests cover each case.
+- **STU-10** A Mentor cannot open the student list. A Mentor sees only the short list of their own class (see Teaching).
+
+---
+
+## 3. Class payments (outline)
+
+- Bills: one per enrollment per month. Created when an enrollment becomes `Aktif`, and by a repeat-safe "generate month" action. Skip enrollments with no fee, pending or inactive status, or a start month in the future.
+- A bill has an invoice number, amount, due date and optional payment-date window (set per class group and month). Default due date is the 28th unless a window is set.
+- Payment form: amount, date, method, note and the proof file (image or PDF) in the same form. The same request sent twice is saved once. Amount cannot be more than what is left.
+- Void: reason required. The payment stays in the list, marked void.
+- Edit one bill amount: reason required. The new amount cannot be less than what was already paid. Option: also update the student's monthly fee. Keep the history of amount changes.
+- PDF invoice: available only when the bill is fully paid.
+- WhatsApp message (invoice or reminder): staff press a button that opens a `wa.me` link with the message text already filled in. Staff then press send in WhatsApp. The system never sends anything itself.
+  - Link format: `https://wa.me/<number>?text=<url-encoded message>`.
+  - Number from the student's WhatsApp: keep digits, a leading `0` becomes `62`, a number starting with `62` stays, a number starting with `8` gets `62` in front.
+  - The message holds the invoice number, student, month, amount and status. A `wa.me` link cannot attach a file. Default: staff download the PDF and attach it by hand in WhatsApp. A private download link inside the message is a PM decision (see below).
+  - Test the number cleaning and the message text.
+- Reports: the PDF invoice, and a payments report (PDF) filtered by month and class. The monthly summary report belongs to Finance and exports.
+- Opening bills at cutover: see `00-project-brief.md`.
+
+## 4. Class schedule (outline)
+
+- Class groups (name, mentor) and sessions (date, start, end, mentor, room, Online or Offline).
+- Recurring generator: month, weekdays, start and end time, holiday dates to skip. It creates real dated sessions.
+- Conflict check: two sessions with the same normalized class name that overlap in time on the same date are refused. Different class names may run at the same time.
+- Per-session reschedule or cancel. Schedule PDF.
+
+## 5. Teaching (outline)
+
+- Mentor sees only own classes and a short student list: no fee, bill or parent phone.
+- Session journal and attendance (present, excused, sick, absent). Draft first, then submit. Unchecked cells are not absent.
+- Monthly recap with the flag rule from `03-rules-and-roles.md`.
+- Broadcast tab: a copy-ready group report for WhatsApp.
+- Founder and Admin can monitor all classes.
+
+## 6. Finance and exports (outline)
+
+- Expenses: name, category, amount, date. Default categories: Honor mentor, Operasional, Lainnya. The Founder can add categories. No duplicate category names, ignoring case.
+- Edit and cancel need a reason. Cancelled expenses can be restored with a reason. History is kept.
+- Monthly summary: billed, unpaid, received, expenses, mentor honor, net cash. Received uses the payment date, not the invoice month. Voided payments do not count.
+- Month lock and reopen: see `03-rules-and-roles.md`.
+- Exports: monthly PDF and .xlsx, Founder only.
+
+## 7. Access, users and audit (outline)
+
+- Login with a role. The Founder manages users and mentor profiles (email, enabled switch). A disabled user cannot log in.
+- The audit log is read-only. Each row: time, user, what changed, reason when required. Searchable by date and type.
+
+---
+
+## Points for the PM
+
+0. **Proof of payment.** The proof file is uploaded inside the payment form by staff (Founder or Admin). If parents should upload proof themselves through a public link, that is a new feature and a change request. Confirm.
+0b. **Sending the PDF.** The default is that staff attach the PDF by hand after opening the wa.me link. A private download link in the message is possible but exposes the file to anyone with the link. Confirm.
+
+1. **Status on the enrollment.** This SPEC puts the status on the enrollment, so a student can graduate from one program and stay active in another. Confirm.
+2. **Imported students with fee 0.** The prototype also kept missing fees at 0 and marked them for review. This SPEC allows that for imported students only, and blocks it for manual activation. Confirm.
+3. **Registration form fields.** Confirm which fields are required on the public page.
+4. **Admin and bill edits.** Can Admin edit a single bill amount, or only the Founder? Default: Founder only.
+5. **Invoice only when fully paid.** The prototype works this way. Confirm this is wanted.

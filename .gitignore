@@ -30,4 +30,5 @@ pnpm-debug.log*
 next-env.d.ts
 
 reference
-.agents
+!.agents/
+!.agents/**

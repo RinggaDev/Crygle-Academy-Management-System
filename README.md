@@ -13,7 +13,7 @@ Start with `AGENTS.md` and `.agents/README.md`.
 1. Install Node.js (LTS, see `.nvmrc`), pnpm, Docker Desktop, and the Supabase CLI.
 2. `pnpm install`
 3. Copy `.env.example` to `.env.local` and fill it in.
-4. `pnpm db:start`, then `pnpm db:reset` (runs migrations and the fake seed).
+4. `pnpm db:start`, `pnpm db:reset` (runs migrations and the fake seed), then `pnpm db:seed-users` (creates the 3 local demo login users: `founder@crygle.local`, `admin@crygle.local`, `mentor@crygle.local`).
 5. `pnpm dev`
 
 Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.

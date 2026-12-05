@@ -4,6 +4,9 @@ Add a row when a decision is made. Newest first. Do not delete rows. If a decisi
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-05 | Seed local demo auth users via `pnpm db:seed-users` (`scripts/seed-users.ts`, GoTrue admin API) instead of raw SQL in `supabase/seed.sql` | GoTrue's internal cache does not reliably recognize users inserted via raw SQL into `auth.users` |
+| 2026-12-05 | Use `src/proxy.ts` instead of `src/middleware.ts` for Next.js 16 route protection | Next.js 16.4.6 deprecates `middleware.ts` in favor of `proxy.ts` |
+| 2026-12-05 | Restrict `write_audit`, `create_profile_with_audit`, and `update_profile_with_audit` to `service_role` | Ensures audit rows cannot be forged by `authenticated`/`anon` directly and profile mutations + audit writes execute in one Postgres transaction |
 | 2026-12-04 | Use pgTAP via `supabase test db` (`pnpm db:test`) for SQL tests in `supabase/tests/` | Built into Supabase CLI 3.5.0 (`pg_prove:3.36`); each test file runs inside a `BEGIN ... ROLLBACK` transaction |
 | 2026-12-04 | `public.current_user_role()` is `security definer` and requires `is_enabled = true`; all RLS policies target `to authenticated` | Prevents RLS recursion on `profiles`, blocks disabled users across all tables, and leaves zero policies for `anon` |
 | 2026-12-04 | Mentor has no RLS policy on `app_settings`; `registration_attempts` has RLS enabled with no policies | `04-data-model.md` "read own row" applies to `profiles` (`03-rules-and-roles.md`: settings Mentor = no); `registration_attempts` is `service_role` only |

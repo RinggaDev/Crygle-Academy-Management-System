@@ -1,135 +1,5 @@
--- Fake demo data only. Never real student data.
---
--- WARNING: LOCAL DEVELOPMENT ONLY!
--- The 3 demo auth users below (founder, admin, mentor) and their passwords are for
--- local development only. They MUST NEVER exist in production.
-
--- 1. Fake local login users (auth.users + auth.identities + public.profiles)
-insert into auth.users (
-  instance_id,
-  id,
-  aud,
-  role,
-  email,
-  encrypted_password,
-  email_confirmed_at,
-  raw_app_meta_data,
-  raw_user_meta_data,
-  is_sso_user,
-  is_anonymous,
-  confirmation_token,
-  email_change,
-  email_change_token_new,
-  recovery_token,
-  created_at,
-  updated_at
-)
-values
-  (
-    '00000000-0000-0000-0000-000000000000',
-    '10000000-0000-4000-8000-000000000001',
-    'authenticated',
-    'authenticated',
-    'founder@crygle.local',
-    extensions.crypt('dev-founder-123', extensions.gen_salt('bf')),
-    now(),
-    '{"provider":"email","providers":["email"]}'::jsonb,
-    '{"full_name":"Demo Founder"}'::jsonb,
-    false,
-    false,
-    '',
-    '',
-    '',
-    '',
-    now(),
-    now()
-  ),
-  (
-    '00000000-0000-0000-0000-000000000000',
-    '10000000-0000-4000-8000-000000000002',
-    'authenticated',
-    'authenticated',
-    'admin@crygle.local',
-    extensions.crypt('dev-admin-123', extensions.gen_salt('bf')),
-    now(),
-    '{"provider":"email","providers":["email"]}'::jsonb,
-    '{"full_name":"Demo Admin"}'::jsonb,
-    false,
-    false,
-    '',
-    '',
-    '',
-    '',
-    now(),
-    now()
-  ),
-  (
-    '00000000-0000-4000-8000-000000000000',
-    '10000000-0000-4000-8000-000000000003',
-    'authenticated',
-    'authenticated',
-    'mentor@crygle.local',
-    extensions.crypt('dev-mentor-123', extensions.gen_salt('bf')),
-    now(),
-    '{"provider":"email","providers":["email"]}'::jsonb,
-    '{"full_name":"Demo Mentor"}'::jsonb,
-    false,
-    false,
-    '',
-    '',
-    '',
-    '',
-    now(),
-    now()
-  );
-
-insert into auth.identities (
-  id,
-  user_id,
-  identity_data,
-  provider,
-  provider_id,
-  last_sign_in_at,
-  created_at,
-  updated_at
-)
-values
-  (
-    '10000000-0000-4000-8000-000000000101',
-    '10000000-0000-4000-8000-000000000001',
-    jsonb_build_object('sub', '10000000-0000-4000-8000-000000000001', 'email', 'founder@crygle.local'),
-    'email',
-    '10000000-0000-4000-8000-000000000001',
-    now(),
-    now(),
-    now()
-  ),
-  (
-    '10000000-0000-4000-8000-000000000102',
-    '10000000-0000-4000-8000-000000000002',
-    jsonb_build_object('sub', '10000000-0000-4000-8000-000000000002', 'email', 'admin@crygle.local'),
-    'email',
-    '10000000-0000-4000-8000-000000000002',
-    now(),
-    now(),
-    now()
-  ),
-  (
-    '10000000-0000-4000-8000-000000000103',
-    '10000000-0000-4000-8000-000000000003',
-    jsonb_build_object('sub', '10000000-0000-4000-8000-000000000003', 'email', 'mentor@crygle.local'),
-    'email',
-    '10000000-0000-4000-8000-000000000003',
-    now(),
-    now(),
-    now()
-  );
-
-insert into public.profiles (id, full_name, email, role, is_enabled)
-values
-  ('10000000-0000-4000-8000-000000000001', 'Demo Founder', 'founder@crygle.local', 'founder', true),
-  ('10000000-0000-4000-8000-000000000002', 'Demo Admin', 'admin@crygle.local', 'admin', true),
-  ('10000000-0000-4000-8000-000000000003', 'Demo Mentor', 'mentor@crygle.local', 'mentor', true);
+﻿-- Fake demo data only. Never real student data.
+-- Demo auth users (founder, admin, mentor) are seeded via: pnpm db:seed-users
 
 -- 2. App settings (single row)
 insert into public.app_settings (
@@ -168,7 +38,7 @@ values
     '30000000-0000-4000-8000-000000000001',
     'Illustration Saturday A',
     '20000000-0000-4000-8000-000000000001',
-    '10000000-0000-4000-8000-000000000003',
+    null,
     'https://chat.whatsapp.com/DemoInviteIllustrationA1',
     true
   ),
@@ -176,7 +46,7 @@ values
     '30000000-0000-4000-8000-000000000002',
     'UI/UX Evening B',
     '20000000-0000-4000-8000-000000000002',
-    '10000000-0000-4000-8000-000000000003',
+    null,
     'https://chat.whatsapp.com/DemoInviteUiUxB2',
     true
   ),
@@ -184,7 +54,7 @@ values
     '30000000-0000-4000-8000-000000000003',
     'Web Dev Weekend C',
     '20000000-0000-4000-8000-000000000003',
-    '10000000-0000-4000-8000-000000000003',
+    null,
     'https://chat.whatsapp.com/DemoInviteWebC3',
     true
   );

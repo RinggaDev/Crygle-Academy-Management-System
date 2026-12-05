@@ -29,6 +29,7 @@ select is(
   ),
   array[
     'app_settings',
+    'audit_log',
     'class_groups',
     'enrollment_status_history',
     'enrollments',

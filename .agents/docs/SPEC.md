@@ -21,7 +21,7 @@ Read `01-scope.md` (limits) and `03-rules-and-roles.md` (rules) first. This file
 | 4 | Class schedule | Outline |
 | 5 | Teaching | Outline |
 | 6 | Finance and exports | Outline |
-| 7 | Access, users and audit | Outline |
+| 7 | Access, users and audit | Detailed |
 
 Make an outline detailed just before you build that module.
 
@@ -222,10 +222,55 @@ Required and optional fields follow the prototype's registration records. Confir
 - Month lock and reopen: see `03-rules-and-roles.md`.
 - Exports: monthly PDF and .xlsx, Founder only.
 
-## 7. Access, users and audit (outline)
+## 7. Access, users and audit
 
-- Login with a role. The Founder manages users and mentor profiles (email, enabled switch). A disabled user cannot log in.
-- The audit log is read-only. Each row: time, user, what changed, reason when required. Searchable by date and type.
+### User stories
+
+- As a Founder, Admin, or Mentor, I can log in with email and password and log out when done.
+- As a user, I only see menu items and pages my role is allowed to use, and the server refuses any direct request to a forbidden page or action.
+- As a disabled user, I cannot log in, and if I am disabled while logged in, I immediately lose access.
+- As a Founder, I can view all users, create a new user with a role (`founder`, `admin`, or `mentor`), enable or disable a user, and edit a mentor profile (name, email).
+- As a Founder or Admin, I can inspect the read-only audit log of changes; nobody can edit or delete audit rows.
+
+### Screens
+
+**7.1 Login page** (`/login`, Indonesian UI)
+
+- Fields: Email (required), Password (required).
+- Actions: **Masuk** (sign in).
+- Errors in clear Indonesian: invalid email or password, missing fields, or disabled account.
+
+**7.2 Dashboard app shell** (`(dashboard)`)
+
+- Sidebar with Crygle Academy branding, current user name and role, navigation items filtered by role, and **Keluar** (log out).
+- Items for modules not yet built are hidden or marked `Segera hadir`.
+- Mentor sees a mentor-specific menu (own classes / teaching workspace, no admissions, students, payments, finance, exports, or users).
+
+**7.3 User management** (`/dashboard/users`, Founder only)
+
+- Table of all users (`profiles`): full name, email, role (`Founder`, `Admin`, `Mentor`), status (`Aktif` / `Nonaktif`), actions.
+- **Tambah pengguna**: modal/form with full name, email, initial password (min 8 chars), and role (`founder`, `admin`, `mentor`). Creates the Auth user on the server using the service key and writes the profile + audit row.
+- **Aktifkan / Nonaktifkan**: toggle `is_enabled` for a user (cannot disable oneself). Writes an audit row.
+- **Ubah profil mentor / peran**: edit full name, email, or role (writes an audit row).
+
+### Rules
+
+- Every server action and protected page checks `is_enabled = true` and `can(role, action)` on the server, in addition to database RLS.
+- `(public)` routes never import auth code or expose dashboard data.
+- `SUPABASE_SERVICE_ROLE_KEY` is used only in server-only modules (`import "server-only"`) and never in client components or browser bundles.
+- `audit_log` is insert-only: triggers block `UPDATE` and `DELETE` for every role, and `write_audit(...)` records `actor_id`, `at`, `action`, `entity_type`, `entity_id`, `reason`, and `details` in the same transaction as the change.
+
+### Done when
+
+- **AUTH-1** A user can log in and out. Wrong password shows a clear Indonesian message.
+- **AUTH-2** Pages under the dashboard redirect to login when there is no session.
+- **AUTH-3** A disabled user cannot log in, and an already logged-in disabled user loses access.
+- **AUTH-4** Menus show only what the role may use. A tested direct request to a forbidden page or action is refused by the server for Admin and Mentor.
+- **AUTH-5** Only the Founder can open user management and create, enable or disable users. Admin and Mentor are refused on the server.
+- **AUTH-6** Creating a user, changing a role and disabling a user each write an audit row (who, when, what).
+- **AUTH-7** The permission matrix tests cover every row of the matrix in `03-rules-and-roles.md`.
+- **AUTH-8** The service key appears only in server-only files (a check, for example a grep test, proves it).
+- **AUTH-9** `pnpm lint`, `typecheck`, `test`, `db:test` and `build` pass.
 
 ---
 

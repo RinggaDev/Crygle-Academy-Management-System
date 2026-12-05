@@ -4,6 +4,10 @@ Add a row when a decision is made. Newest first. Do not delete rows. If a decisi
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-04 | Use pgTAP via `supabase test db` (`pnpm db:test`) for SQL tests in `supabase/tests/` | Built into Supabase CLI 3.5.0 (`pg_prove:3.36`); each test file runs inside a `BEGIN ... ROLLBACK` transaction |
+| 2026-12-04 | `public.current_user_role()` is `security definer` and requires `is_enabled = true`; all RLS policies target `to authenticated` | Prevents RLS recursion on `profiles`, blocks disabled users across all tables, and leaves zero policies for `anon` |
+| 2026-12-04 | Mentor has no RLS policy on `app_settings`; `registration_attempts` has RLS enabled with no policies | `04-data-model.md` "read own row" applies to `profiles` (`03-rules-and-roles.md`: settings Mentor = no); `registration_attempts` is `service_role` only |
+| 2026-12-04 | Enforce `phone ~ '^[0-9]{9,15}$'` on `registrations`, `whatsapp_group_url` regex check on `class_groups`, and `for all` RLS + `BEFORE UPDATE OR DELETE` trigger on `enrollment_status_history` | Matches `SPEC.md` 1.1 and `04-data-model.md`; `for all` ensures Founder/Admin updates/deletes hit `prevent_mutation()` and fail loudly instead of silently updating 0 rows |
 | 2026-12-04 | Upgraded to Tailwind CSS `4.3.5` + `@tailwindcss/postcss` `4.3.5` (removed `tailwind.config.js` and `autoprefixer`) | PM decision to match prototype (`tailwindcss` v4); `shadcn@4.23.1` uses `@base-ui/react` `1.9.0` instead of Radix by default |
 | 2026-12-04 | Removed `next/font/google` (`Inter`) from `src/app/layout.tsx` | `fonts.googleapis.com` timed out (`ETIMEDOUT`); plan: self-host the font in Task 9 |
 | 2026-12-04 | Keep `next dev --webpack` and `next build --webpack` | Turbopack panicked on `PostCssTransformedAsset` on Windows even with Tailwind 4 |

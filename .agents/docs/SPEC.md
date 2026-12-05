@@ -101,6 +101,7 @@ Required and optional fields follow the prototype's registration records. Confir
 - **ADM-3** The same registration sent twice appears once.
 - **ADM-4** The 11th submission from one IP address within an hour is rejected.
 - **ADM-5** Approving with class group, fee and start month creates an active enrollment and the first bill. Approving again changes nothing.
+  - *Note (Task 3):* The `bills` table is built in Task 5. In Task 3, approving makes the enrollment `Aktif` (`active`), writes status history and an audit row, and creates no bill yet. Task 5 completes the first-bill creation.
 - **ADM-6** Approve is blocked if the fee is missing or 0, or if no class group is chosen.
 - **ADM-7** Rejecting keeps the registration in the inbox with status `Reject`.
 - **ADM-8** The original answers of a registration never change, even after the student record is edited.

@@ -4,6 +4,10 @@ Add a row when a decision is made. Newest first. Do not delete rows. If a decisi
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-05 | Defer first-bill creation in `ADM-5` (and `STU-7`) to Task 5; in Task 3 approval sets enrollment `active` without creating a bill | `bills` table does not exist until Task 5; Task 5 adds `bills` and repeat-safe bill generation to complete `ADM-5` |
+| 2026-12-05 | `/daftar` imports only `constants.ts` (zero DB reads on `GET`) and submits via `POST /api/daftar` (`HMAC-SHA256` IP hash + `service_role` RPC `submit_public_registration`) | Guarantees zero dashboard/auth/session/Supabase imports in `/daftar` (`T3-2`) and exposes zero dashboard data to public visitors |
+| 2026-12-05 | Enforce `registrations_immutable` trigger and run dashboard approve, reject, and class-group creation via `authenticated` `security definer` RPCs | Guarantees `ADM-8` at DB level and writes `enrollment_status_history` (`changed_by = auth.uid()`) + `audit_log` atomically in one transaction (`T3-3`) |
+| 2026-12-05 | Host the minimal class group creation modal and list inside `/dashboard/admissions` (and Approve dialog shortcut) | Gives Approve dialog real class groups now while keeping `Jadwal kelas` marked `Segera hadir` until Task 6 (`SPEC.md` section 4) |
 | 2026-12-05 | Seed local demo auth users via `pnpm db:seed-users` (`scripts/seed-users.ts`, GoTrue admin API) instead of raw SQL in `supabase/seed.sql` | GoTrue's internal cache does not reliably recognize users inserted via raw SQL into `auth.users` |
 | 2026-12-05 | Use `src/proxy.ts` instead of `src/middleware.ts` for Next.js 16 route protection | Next.js 16.4.6 deprecates `middleware.ts` in favor of `proxy.ts` |
 | 2026-12-05 | Restrict `write_audit`, `create_profile_with_audit`, and `update_profile_with_audit` to `service_role` | Ensures audit rows cannot be forged by `authenticated`/`anon` directly and profile mutations + audit writes execute in one Postgres transaction |

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowRight, Mail, ShieldCheck, UserCog } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 
@@ -21,16 +21,29 @@ export default async function DashboardPage() {
             : "Gunakan menu di sebelah kiri untuk mengelola operasional Crygle Academy."}
         </p>
 
-        {can(user.role, "users:manage") && (
-          <Link
-            href="/dashboard/users"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
-          >
-            <UserCog className="h-4 w-4" />
-            Kelola pengguna &amp; peran
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        )}
+        <div className="mt-5 flex flex-wrap gap-3">
+          {can(user.role, "admissions:approve") && (
+            <Link
+              href="/dashboard/admissions"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#235F9C] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#1B4B7C]"
+            >
+              <Mail className="h-4 w-4" />
+              Kotak masuk pendaftaran
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "users:manage") && (
+            <Link
+              href="/dashboard/users"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              <UserCog className="h-4 w-4" />
+              Kelola pengguna &amp; peran
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
       </section>
 
       <section className="rounded-xl border border-[#e9ebf0] bg-white p-6">

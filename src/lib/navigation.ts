@@ -33,7 +33,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/admissions",
     icon: "admissions",
     requiredAction: "admissions:approve",
-    comingSoon: true,
   },
   {
     id: "students",

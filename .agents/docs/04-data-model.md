@@ -182,7 +182,7 @@ Constraints:
 - `check (course_started_on is null or registered_on is null or course_started_on >= registered_on)`.
 - `check (finished_on is null or course_started_on is null or finished_on >= course_started_on)`.
 - `check (finished_on is null or registered_on is null or finished_on >= registered_on)`.
-- `check (status <> 'graduated' or (class_group_id is not null and finished_on is not null))`.
+- `check (source = 'import' or status <> 'graduated' or (class_group_id is not null and finished_on is not null))`. Historical graduated rows from the Excel import lack class group and finish date; manual and form transitions to `graduated` still require both (`SPEC.md` STU-4).
 - The rule "active needs a class group and a fee above 0" is **not** a database check. Imported active students may have neither (see `SPEC.md` STU-7). The app enforces it on manual activation and on approve.
 
 Derived, not stored:

@@ -19,7 +19,7 @@ import {
   type ImportPreviewActionResult,
 } from "../actions";
 import type { StudentImportWorkspaceData } from "../queries";
-import { ENROLLMENT_STATUS_LABELS } from "../rules";
+import { ENROLLMENT_STATUS_LABELS } from "../constants";
 
 const emptyPreviewState: ImportPreviewActionResult = {
   ok: false,

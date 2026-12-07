@@ -1,9 +1,15 @@
 import {
+  ALL_ENROLLMENT_STATUSES,
   ENROLLMENT_STATUS_LABELS,
   PROGRAMS,
+  canTransitionEnrollmentStatus,
+  getAllowedNextStatuses,
+  isEnrollmentStatus,
+  isTerminalEnrollmentStatus,
+  type EnrollmentSource,
   type EnrollmentStatus,
   type ProgramName,
-} from "@/features/admissions/constants";
+} from "./constants";
 import {
   MAX_FEE_RUPIAH,
   cleanPhone,
@@ -13,51 +19,26 @@ import {
 } from "@/features/admissions/rules";
 
 export {
+  ALL_ENROLLMENT_STATUSES,
   ENROLLMENT_STATUS_LABELS,
   MAX_FEE_RUPIAH,
   PROGRAMS,
+  canTransitionEnrollmentStatus,
   cleanPhone,
+  getAllowedNextStatuses,
+  isEnrollmentStatus,
+  isTerminalEnrollmentStatus,
   isValidPhone,
   monthInputToFirstOfMonthDate,
   normalizeText,
+  type EnrollmentSource,
   type EnrollmentStatus,
   type ProgramName,
 };
 
-export type EnrollmentSource = "registration" | "manual" | "import";
-
-export const ALL_ENROLLMENT_STATUSES: readonly EnrollmentStatus[] = [
-  "pending",
-  "active",
-  "rejected",
-  "graduated",
-  "stopped",
-];
-
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-const ALLOWED_STATUS_TRANSITIONS: Record<
-  EnrollmentStatus,
-  readonly EnrollmentStatus[]
-> = {
-  pending: ["active", "rejected"],
-  active: ["graduated", "stopped"],
-  rejected: [],
-  graduated: [],
-  stopped: [],
-};
-
-export function isEnrollmentStatus(value: unknown): value is EnrollmentStatus {
-  return (
-    value === "pending" ||
-    value === "active" ||
-    value === "rejected" ||
-    value === "graduated" ||
-    value === "stopped"
-  );
-}
 
 export function isValidIsoDate(value: string): boolean {
   if (!ISO_DATE_REGEX.test(value)) {
@@ -68,29 +49,6 @@ export function isValidIsoDate(value: string): boolean {
     return false;
   }
   return dt.toISOString().slice(0, 10) === value;
-}
-
-export function canTransitionEnrollmentStatus(
-  fromStatus: EnrollmentStatus | null,
-  toStatus: EnrollmentStatus
-): boolean {
-  if (!fromStatus || fromStatus === toStatus) {
-    return true;
-  }
-  return ALLOWED_STATUS_TRANSITIONS[fromStatus].includes(toStatus);
-}
-
-export function getAllowedNextStatuses(
-  currentStatus: EnrollmentStatus | null
-): EnrollmentStatus[] {
-  if (!currentStatus) {
-    return [...ALL_ENROLLMENT_STATUSES];
-  }
-  return [currentStatus, ...ALLOWED_STATUS_TRANSITIONS[currentStatus]];
-}
-
-export function isTerminalEnrollmentStatus(status: EnrollmentStatus): boolean {
-  return status === "rejected" || status === "graduated" || status === "stopped";
 }
 
 export function resolveDefaultFinishDate(input: {

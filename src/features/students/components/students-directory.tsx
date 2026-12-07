@@ -38,7 +38,7 @@ import {
   getAllowedNextStatuses,
   isTerminalEnrollmentStatus,
   type EnrollmentStatus,
-} from "../rules";
+} from "../constants";
 
 const emptyStudentsState: StudentsActionResult = { ok: false, error: null };
 const emptyGroupState: AdmissionsActionResult = { ok: false, error: null };

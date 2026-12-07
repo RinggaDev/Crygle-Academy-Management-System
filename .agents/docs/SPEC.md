@@ -178,6 +178,7 @@ Required and optional fields follow the prototype's registration records. Confir
 - **STU-5** The same name in the same class group is refused. The same name in another class group is accepted.
 - **STU-6** Each status change adds a history row with a time. History rows cannot be edited.
 - **STU-7** An imported active student with fee 0 or no class group appears under "needs review". After the fee and class group are entered, the student leaves that list and the bill for the start month is created.
+  - *Note (Task 4):* The `bills` table is built in Task 5. In Task 4, entering the monthly fee (> 0) and class group removes the enrollment from "needs review" and writes an audit row, without creating a bill yet. Task 5 completes the start-month bill creation.
 - **STU-8** Date order is checked on the server. A wrong order is refused with a clear message.
 - **STU-9** Duration text matches the table above for every case. Unit tests cover each case.
 - **STU-10** A Mentor cannot open the student list. A Mentor sees only the short list of their own class (see Teaching).

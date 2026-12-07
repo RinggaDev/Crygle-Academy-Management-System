@@ -4,7 +4,7 @@
 
 - **Next.js** (App Router) with **TypeScript**. The backend lives inside Next.js (server actions and route handlers). There is no separate API service.
 - **Supabase**: Postgres, Auth and Storage, in the Singapore region.
-- **Python** only for the one-time Excel import script.
+- **exceljs** (Node.js) on the server for the dashboard Excel student import and the monthly Excel export. Python is not used.
 
 ## Principles
 
@@ -32,7 +32,7 @@ src/
       components/      UI for this module
   lib/                 shared: db client, auth, permissions, money, dates, pdf, xlsx
 supabase/migrations/   SQL migrations, one file per change
-scripts/               one-time Python import
+scripts/               local dev utility scripts (student Excel import is in src/features/students/import/)
 ```
 
 Keep business rules in `rules.ts` as pure functions. Test them first.

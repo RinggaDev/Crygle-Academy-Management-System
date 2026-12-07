@@ -4,10 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 3 (standalone public registration `/daftar` and dashboard admissions inbox `/dashboard/admissions`) complete (`ADM-1..ADM-8`, `ADM-11`, `T3-1..T3-5`; first bill in `ADM-5` deferred to Task 5). Waiting for PM approval before Task 4.
+Phase: Task 4 (Student data pages `/dashboard/students` and Excel import `/dashboard/students/import`) complete (`STU-1..STU-10`, `ADM-9..ADM-10`, `T4-1..T4-5`; start-month bill in `STU-7` deferred to Task 5). Waiting for PM approval before Task 5 (milestone client demo).
 
 ## Done
 
+- [x] Task 4: Student data pages & Excel import (`/dashboard/students` list with server-side search/filters/pagination, add/edit student modal with status history, needs-review quick fix, `/dashboard/students/import` upload/preview/confirm using `exceljs`, `20261207000001_students_and_import_rpcs.sql`, updated `02-architecture.md`, `04-data-model.md`, `SPEC.md` `STU-7` note, and `student-import/SKILL.md`) — STU-1..STU-10, ADM-9..ADM-10, T4-1..T4-5 pass
 - [x] Task 3: Standalone registration & dashboard acceptance (`/daftar` standalone public page + `POST /api/daftar`, `20261205000002_admissions_rpcs.sql` atomic RPCs + `registrations_immutable`, `/dashboard/admissions` inbox, read-only detail view, approve & reject with audit rows, minimal class group creator) — ADM-1..ADM-8, ADM-11, T3-1..T3-5 pass
 - [x] Task 2: Login, roles, user management, audit log (`audit_log` + `write_audit` migration, `@supabase/ssr` auth, `permissions.ts`, `auth.ts` + `proxy.ts` guards, Indonesian `/login`, role-filtered dashboard shell, Founder-only `/dashboard/users`, `SPEC.md` section 7 `AUTH-1..AUTH-9`)
 - [x] Task 1: Core database tables (3 SQL migrations in `supabase/migrations/`, `supabase/seed.sql` with demo data + 3 local dev auth users, 67 pgTAP SQL tests in `supabase/tests/`, `pnpm db:test`) — T1-1 to T1-7 pass
@@ -23,7 +24,8 @@ Phase: Task 3 (standalone public registration `/daftar` and dashboard admissions
 ## Next
 
 - [ ] PM answers the open points (see `decisions.md`). Defaults apply until then.
-- [ ] Task 0 to Task 4 in `docs/06-kickoff.md`
+- [x] Task 0 to Task 4 in `docs/06-kickoff.md`
+- [ ] Task 5A: Detail `SPEC.md` section 3 (Class payments and invoices) for PM confirmation
 
 - [ ] Make each outlined module in `SPEC.md` detailed before building it
 - [ ] Project scaffold: Next.js + Supabase, migrations, auth and roles
@@ -43,6 +45,7 @@ Phase: Task 3 (standalone public registration `/daftar` and dashboard admissions
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-07 | Task 4 complete: built `20261207000001_students_and_import_rpcs.sql` (`student_enrollment_list` view, `create_student_enrollment_with_audit`, `update_student_enrollment_with_audit`, `import_students_batch_with_audit`, imported `graduated` constraint adjustment), pure student & duration rules (`STU-2..STU-9`), pure `exceljs` parser/mapper + fake `.xlsx` test suite (`ADM-9`, `ADM-10`, `T4-2`), `/dashboard/students` + needs-review fix + `/dashboard/students/import`, updated `02-architecture.md`, `04-data-model.md`, `SPEC.md` (`STU-7` note), and `student-import/SKILL.md`; verified `lint`, `typecheck`, `test` (55), `db:test` (125), and `build` |
 | 2026-12-05 | Task 3 complete: built standalone `/daftar` + `POST /api/daftar` (`HMAC-SHA256` IP rate limit, dedupe key), `20261205000002_admissions_rpcs.sql` (`registrations_immutable`, `submit_public_registration`, `approve_registration_with_audit`, `reject_registration_with_audit`, `create_class_group_with_audit`), `/dashboard/admissions` inbox + read-only detail + approve/reject + minimal class group creator, noted `ADM-5` first bill deferred to Task 5; verified `lint`, `typecheck`, `test` (35), `db:test` (101), and `build` |
 | 2026-12-05 | Task 2 complete: added `audit_log` + `write_audit()` + atomic profile/audit RPCs (`20261205000001_audit_log.sql`), `SPEC.md` section 7 (`AUTH-1..AUTH-9`), `permissions.ts`, `auth.ts` + `proxy.ts` guards, Indonesian `/login`, role-filtered dashboard shell, Founder-only `/dashboard/users`; verified `lint`, `typecheck`, `test` (21), `db:test` (80), and `build` |
 | 2026-12-04 | Task 1 complete: added migrations 1-3 (btree_gist, 8 enums, 9 core tables, constraints, triggers, RLS, `current_user_role()`), demo `supabase/seed.sql`, 67 pgTAP tests in `supabase/tests/`, and `pnpm db:test`; verified `supabase db reset`, `pnpm db:test`, `pnpm lint`, `pnpm typecheck`, `pnpm test` |

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowRight, Mail, ShieldCheck, Upload, UserCog, Users } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 
@@ -29,6 +29,28 @@ export default async function DashboardPage() {
             >
               <Mail className="h-4 w-4" />
               Kotak masuk pendaftaran
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "students:write") && (
+            <Link
+              href="/dashboard/students"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              <Users className="h-4 w-4" />
+              Data siswa
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "students:import") && (
+            <Link
+              href="/dashboard/students/import"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              <Upload className="h-4 w-4" />
+              Impor Excel siswa
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}

@@ -40,7 +40,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/students",
     icon: "students",
     requiredAction: "students:write",
-    comingSoon: true,
   },
   {
     id: "payments",

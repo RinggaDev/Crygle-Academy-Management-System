@@ -30,16 +30,22 @@ select is(
   array[
     'app_settings',
     'audit_log',
+    'bill_amount_changes',
+    'bills',
     'class_groups',
     'enrollment_status_history',
     'enrollments',
+    'month_reopenings',
+    'opening_balances',
+    'payment_windows',
+    'payments',
     'profiles',
     'programs',
     'registration_attempts',
     'registrations',
     'students'
   ]::text[],
-  'T1-2 exact Task 1 tables exist and no out-of-scope tables were created'
+  'T1-2 exact schema tables exist and no out-of-scope tables were created'
 );
 
 -- Verify btree_gist extension is installed.

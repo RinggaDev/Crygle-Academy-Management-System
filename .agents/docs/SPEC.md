@@ -17,7 +17,7 @@ Read `01-scope.md` (limits) and `03-rules-and-roles.md` (rules) first. This file
 | --- | --- | --- |
 | 1 | Admissions | Detailed |
 | 2 | Student data | Detailed |
-| 3 | Class payments | Outline |
+| 3 | Class payments | Detailed |
 | 4 | Class schedule | Outline |
 | 5 | Teaching | Outline |
 | 6 | Finance and exports | Outline |
@@ -101,7 +101,6 @@ Required and optional fields follow the prototype's registration records. Confir
 - **ADM-3** The same registration sent twice appears once.
 - **ADM-4** The 11th submission from one IP address within an hour is rejected.
 - **ADM-5** Approving with class group, fee and start month creates an active enrollment and the first bill. Approving again changes nothing.
-  - *Note (Task 3):* The `bills` table is built in Task 5. In Task 3, approving makes the enrollment `Aktif` (`active`), writes status history and an audit row, and creates no bill yet. Task 5 completes the first-bill creation.
 - **ADM-6** Approve is blocked if the fee is missing or 0, or if no class group is chosen.
 - **ADM-7** Rejecting keeps the registration in the inbox with status `Reject`.
 - **ADM-8** The original answers of a registration never change, even after the student record is edited.
@@ -178,28 +177,85 @@ Required and optional fields follow the prototype's registration records. Confir
 - **STU-5** The same name in the same class group is refused. The same name in another class group is accepted.
 - **STU-6** Each status change adds a history row with a time. History rows cannot be edited.
 - **STU-7** An imported active student with fee 0 or no class group appears under "needs review". After the fee and class group are entered, the student leaves that list and the bill for the start month is created.
-  - *Note (Task 4):* The `bills` table is built in Task 5. In Task 4, entering the monthly fee (> 0) and class group removes the enrollment from "needs review" and writes an audit row, without creating a bill yet. Task 5 completes the start-month bill creation.
 - **STU-8** Date order is checked on the server. A wrong order is refused with a clear message.
 - **STU-9** Duration text matches the table above for every case. Unit tests cover each case.
 - **STU-10** A Mentor cannot open the student list. A Mentor sees only the short list of their own class (see Teaching).
 
 ---
 
-## 3. Class payments (outline)
+## 3. Class payments
 
-- Bills: one per enrollment per month. Created when an enrollment becomes `Aktif`, and by a repeat-safe "generate month" action. Skip enrollments with no fee, pending or inactive status, or a start month in the future.
-- A bill has an invoice number, amount, due date and optional payment-date window (set per class group and month). Default due date is the 28th unless a window is set.
-- Payment form: amount, date, method, note and the proof file (image or PDF) in the same form. The same request sent twice is saved once. Amount cannot be more than what is left.
-- Void: reason required. The payment stays in the list, marked void.
-- Edit one bill amount: reason required. The new amount cannot be less than what was already paid. Option: also update the student's monthly fee. Keep the history of amount changes.
-- PDF invoice: available only when the bill is fully paid.
-- WhatsApp message (invoice or reminder): staff press a button that opens a `wa.me` link with the message text already filled in. Staff then press send in WhatsApp. The system never sends anything itself.
-  - Link format: `https://wa.me/<number>?text=<url-encoded message>`.
-  - Number from the student's WhatsApp: keep digits, a leading `0` becomes `62`, a number starting with `62` stays, a number starting with `8` gets `62` in front.
-  - The message holds the invoice number, student, month, amount and status. A `wa.me` link cannot attach a file. Default: staff download the PDF and attach it by hand in WhatsApp. A private download link inside the message is a PM decision (see below).
-  - Test the number cleaning and the message text.
-- Reports: the PDF invoice, and a payments report (PDF) filtered by month and class. The monthly summary report belongs to Finance and exports.
-- Opening bills at cutover: see `00-project-brief.md`.
+### User stories
+
+- As a Founder or Admin, I can see all monthly and opening bills, filter them by month, class group and payment status, and generate missing monthly bills safely.
+- As a Founder or Admin, I can record full or partial transfer payments against a bill, edit a single bill amount with a written reason (optionally updating the monthly fee), and configure per-class payment-date windows.
+- As a Founder, I can void a mistaken payment with a written reason and set the cutover opening cash balance.
+- As a Founder or Admin, I can download a paid PDF invoice and open a pre-filled `wa.me` WhatsApp reminder or invoice message for the guardian to send manually.
+
+### Screens
+
+**3.1 Bills & payments workspace** (`/dashboard/payments`, Founder and Admin)
+
+- Summary cards for the selected month (`YYYY-MM`): **Total tagihan**, **Lunas tercatat**, **Sisa tagihan**, **Uang masuk bulan ini** (non-void payments with `paid_on` inside the selected month).
+- Filters & search: billing month (`YYYY-MM`), class group, payment status (`Semua status`, `Belum bayar`, `Sebagian`, `Lunas`), bill type (`Semua`, `Reguler`, `Saldo awal`), student name search, and server-side pagination.
+- Actions: **Buat tagihan bulanan** (repeat-safe), **Atur jadwal pembayaran** (per class group and month), and **Saldo awal cutover** (opening bills + Founder-only opening cash balance).
+- Row actions: **Catat bayar**, **Detail** (payment history + amount-change history), **Ubah nominal**; when `Lunas`, **Invoice** (preview + **Unduh PDF**) and **Kirim invoice** (`wa.me` composer).
+
+**3.2 Accept payment dialog** (`Catat pembayaran`, Founder and Admin)
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| Amount (`amount`) | yes | Whole rupiah, `1` up to remaining balance (`<= 1.000.000.000`) |
+| Payment date (`paid_on`) | yes | `YYYY-MM-DD`, month must not be locked |
+| Method (`method`) | no | e.g. `Transfer bank`, `QRIS`, `Tunai` |
+| Note (`note`) | no | Optional transfer reference/note |
+| Request ID (`request_id`) | yes (hidden UUID) | Idempotency key so double-submit saves once |
+
+No proof file upload in version 1 (`payments.proof_path` stays nullable in Postgres for a later phase). Includes an inline **Ingatkan wali melalui WhatsApp** shortcut when unpaid/partial.
+
+**3.3 Bill detail & void dialog** (`Riwayat pembayaran` / `Koreksi pembayaran`)
+
+- Lists all recorded payments on the bill, keeping voided rows visible with badge `Dibatalkan`, void timestamp, and void reason; also lists `bill_amount_changes` history.
+- **Koreksi / Batalkan pembayaran** (Founder only): requires written `reason`; refused if `paid_on` month is locked.
+
+**3.4 Edit bill amount dialog** (`Ubah nominal tagihan`, Founder and Admin)
+
+- Fields: new amount (whole rupiah `>= max(1, paid_amount)` and `<= 1.000.000.000`), written `reason` (required), checkbox **Gunakan juga sebagai tarif bulanan siswa berikutnya** (`update_monthly_fee`). Refused if the bill's month is locked.
+
+**3.5 Payment window dialog** (`Atur jadwal pembayaran kelompok`, Founder and Admin)
+
+- Fields: `class_group_id` (required), billing `month` (`YYYY-MM`, required), `window_start` and `window_end` (`window_start <= window_end`, may fall in an adjacent calendar month). Updates `payment_windows` and syncs `payment_start`, `payment_end`, and `due_date = window_end` on matching regular bills for that class and month.
+
+**3.6 Invoice preview, PDF & WhatsApp composer** (Founder and Admin)
+
+- **Invoice PDF** (`/api/invoices/[billId]/pdf`, generated server-side with `pdf-lib`): available **only** when `bill_status = 'paid'`. Reads academy header/bank/founder details from `app_settings`, shows `LUNAS`, invoice number (`INV-YYYYMM-<8 chars>`), student, guardian, class/program, period, billed/paid total, Indonesian `terbilang`, payment date(s), and recorded `settled_at` in `Asia/Jakarta` (`WIB`).
+- **WhatsApp (`wa.me`) composer**: editable plain-text message + guardian phone field + **Salin pesan** + **Buka WhatsApp wali** (`https://wa.me/<number>?text=<encoded>`). Staff press send in WhatsApp and attach the downloaded PDF by hand (no automatic sending, no public download link).
+
+### Rules
+
+- Balances (`paid_amount`, `balance`, `bill_status`) come from `bill_balances` and database functions, never ad-hoc float math.
+- `record_payment` locks the `bills` row (`select ... for update`), returns the existing row on duplicate `request_id`, refuses overpayment, and stamps `settled_at = now()` at full settlement.
+- Payments are never deleted; a trigger blocks `DELETE` and blocks changing any column except `voided_at`, `voided_by`, `void_reason`.
+- Month lock (`is_month_locked`): blocks recording or voiding a payment dated (`paid_on`) in a closed month and blocks editing a bill of a closed month unless reopened by the Founder (`month_reopenings`).
+- Mentor never accesses `/dashboard/payments`, `/api/invoices/*`, `bills`, `payments`, `payment_windows`, `opening_balances`, fees, or guardian phones.
+- Every billing/money write records an `audit_log` row in the same transaction.
+
+### Done when
+
+- **PAY-1** Founder and Admin can filter bills by month, class group, payment status (`Belum bayar`, `Sebagian`, `Lunas`) and bill type, search by student name, and paginate on the server.
+- **PAY-2** Repeat-safe monthly bill generation creates one regular bill (`INV-YYYYMM-<8 chars>`) per eligible active enrollment (`active`, class group set, `monthly_fee > 0`, `start_month <= month`) and skips ineligible or already-billed enrollments.
+- **PAY-3** Approving a registration (`ADM-5`), creating an active student with a fee, or completing fee and class group for an imported active student (`STU-7`) creates the `start_month` regular bill without duplicates.
+- **PAY-4** Saving a payment window (`window_start <= window_end`) for a class group and month sets `payment_start`, `payment_end`, and `due_date = window_end` on matching regular bills and future generated bills; default `due_date` without a window is the 28th (clamped to month end).
+- **PAY-5** Recording a payment supports partial payments, updates `bill_balances`, and sets `settled_at` at the exact moment the bill becomes fully paid.
+- **PAY-6** Overpaying a bill is refused, including when two payments for one bill are submitted at the same time (`T5-1`).
+- **PAY-7** Submitting the same `request_id` twice saves one payment and leaves balance and `settled_at` unchanged (`T5-2`).
+- **PAY-8** Payments cannot be deleted or edited; only the Founder can void a payment with a written reason (Admin and Mentor refused), reopening the balance, clearing `settled_at` when unpaid, and keeping the voided row visible (`T5-3`, `T5-6`).
+- **PAY-9** Founder and Admin can edit a single bill amount with a written reason and optional `monthly_fee` update; amounts below `paid_amount` are refused, `bill_amount_changes` is insert-only, and `settled_at` updates accurately.
+- **PAY-10** Month lock blocks recording or voiding payments dated (`paid_on`) in a closed month and blocks editing bills of a closed month until reopened by the Founder, while allowing current-month `paid_on` payments for older unpaid bills.
+- **PAY-11** Opening cutover data supports at most one `is_opening = true` bill per enrollment alongside regular bills, plus Founder-only entry of the single `opening_balances` cash row.
+- **PAY-12** Invoice preview and server-generated PDF (`/api/invoices/[billId]/pdf`) show academy data from `app_settings`, exact amounts, `terbilang`, and `settled_at` in WIB, and are blocked until the bill is fully paid (`T5-4`).
+- **PAY-13** WhatsApp `wa.me` links normalize guardian numbers (`0...` -> `62...`, `8...` -> `628...`, `62...` -> `62...`) and URL-encode plain-text reminder and invoice messages without sending anything automatically (`T5-5`).
+- **PAY-14** Every billing and payment action writes an `audit_log` row, and a Mentor is refused on the server and by RLS from every money page, route, table, and column (`T5-6`).
 
 ## 4. Class schedule (outline)
 

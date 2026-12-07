@@ -454,8 +454,9 @@ RLS is on for every table. No policy for the `anon` role: the public registratio
 | programs, expense_categories | read and write | read | read programs |
 | registrations, students | read and write | read and write | none |
 | enrollments, enrollment_status_history | read and write | read and write | none |
-| class_groups, payment_windows | read and write | read and write | read own groups |
-| bills, payments, bill_amount_changes | read and write | read, record payments, no void | none |
+| class_groups | read and write | read and write | read own groups |
+| payment_windows | read and write | read and write | none |
+| bills, payments, bill_amount_changes | read and write | read, record payments, edit bill amount, no void | none |
 | class_sessions | read and write | read and write | read own sessions only |
 | session_journals, attendance_records, journal_revisions | read | read | read and write own |
 | expenses, expense_history, opening_balances | read and write | none | none |
@@ -464,7 +465,7 @@ RLS is on for every table. No policy for the `anon` role: the public registratio
 
 Mentors do not get `select` on `students` or `enrollments`. Give them a view `mentor_class_students` that returns only enrollment id, student name, grade, class group, status and the dates. No phone, guardian, fee or bill. The view filters by `class_groups.mentor_id = auth.uid()`.
 
-Admin-only restrictions that RLS cannot express (void, edit bill amount) are enforced inside the database functions by checking the caller's role.
+Admin-only restrictions that RLS cannot express (such as blocking Admin from voiding payments) are enforced inside the database functions by checking the caller's role.
 
 ## Storage buckets
 

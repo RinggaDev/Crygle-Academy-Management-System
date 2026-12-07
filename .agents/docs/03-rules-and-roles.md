@@ -18,7 +18,7 @@
 | Import students from Excel | yes | yes | no |
 | Record a payment | yes | yes | no |
 | Void a payment | yes | no | no |
-| Edit a single bill amount | yes | ask the PM | no |
+| Edit a single bill amount | yes | yes | no |
 | Manage schedule | yes | yes | no |
 | Expenses and cash reports | yes | no | no |
 | Exports (PDF, .xlsx) | yes | no | no |
@@ -27,7 +27,7 @@
 | See fees, bills, parent phones | yes | yes | no |
 | Own classes: journal, attendance, recap, group report | monitor | monitor | yes |
 
-"Edit a single bill amount" for Admin is not decided yet. Default to Founder only and ask the PM.
+Both Founder and Admin can edit a single bill amount with a required written reason (confirmed by the PM). Voiding a payment remains Founder only.
 
 ## Student status
 

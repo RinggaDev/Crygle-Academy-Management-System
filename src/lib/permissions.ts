@@ -23,7 +23,7 @@ const PERMISSION_MATRIX: Record<PermissionAction, readonly UserRole[]> = {
   "students:import": ["founder", "admin"],
   "payments:record": ["founder", "admin"],
   "payments:void": ["founder"],
-  "bills:edit_amount": ["founder"],
+  "bills:edit_amount": ["founder", "admin"],
   "schedule:manage": ["founder", "admin"],
   "finance:manage": ["founder"],
   "exports:run": ["founder"],

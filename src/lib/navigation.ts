@@ -69,7 +69,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/teaching",
     icon: "teaching",
     requiredAction: "teaching:monitor",
-    comingSoon: true,
   },
   {
     id: "exports",
@@ -101,7 +100,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/my-classes",
     icon: "teaching",
     requiredAction: "teaching:write_own",
-    comingSoon: true,
   },
   {
     id: "mentor-journals",
@@ -109,7 +107,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/journals",
     icon: "schedule",
     requiredAction: "teaching:write_own",
-    comingSoon: true,
   },
 ];
 

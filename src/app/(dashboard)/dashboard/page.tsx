@@ -17,7 +17,7 @@ export default async function DashboardPage() {
         </h1>
         <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#708295]">
           {user.role === "mentor"
-            ? "Menu Anda menampilkan ruang kelas dan jurnal mengajar. Modul mengajar akan segera hadir."
+            ? "Menu Anda menampilkan kelas yang ditugaskan, daftar peserta, jurnal mengajar, rekap kehadiran, dan laporan grup."
             : "Gunakan menu di sebelah kiri untuk mengelola operasional Crygle Academy."}
         </p>
 
@@ -76,6 +76,26 @@ export default async function DashboardPage() {
               {can(user.role, "schedule:manage")
                 ? "Jadwal kelas"
                 : "Jadwal mengajar saya"}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "teaching:write_own") && (
+            <Link
+              href="/dashboard/journals"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#235F9C] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#1B4B7C]"
+            >
+              Jurnal &amp; absensi
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "teaching:monitor") && (
+            <Link
+              href="/dashboard/teaching"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              Mentor &amp; kehadiran
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}

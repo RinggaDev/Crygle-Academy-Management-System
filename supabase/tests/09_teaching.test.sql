@@ -186,12 +186,14 @@ select is(
   'TCH-6 journal_revisions snapshot row inserted'
 );
 
--- Insert-only trigger on journal_revisions
+-- Insert-only trigger on journal_revisions (tested as table owner; RLS already denies DELETE to authenticated)
+reset role;
 select throws_ok(
   $$delete from public.journal_revisions$$,
-  'journal_revisions cannot be modified or deleted',
+  'Table journal_revisions is insert-only: DELETE is not allowed',
   'TCH-6 journal_revisions blocks DELETE'
 );
+set local role authenticated;
 
 -- T7-1: Mentor B sees 0 journals from Mentor A
 select set_config('request.jwt.claims', '{"sub":"e7000000-0000-4000-8000-000000000004","role":"authenticated"}', true);

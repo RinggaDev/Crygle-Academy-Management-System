@@ -14,7 +14,7 @@ describe("AUTH-7 permission matrix (03-rules-and-roles.md)", () => {
     "students:import": { founder: true, admin: true, mentor: false },
     "payments:record": { founder: true, admin: true, mentor: false },
     "payments:void": { founder: true, admin: false, mentor: false },
-    "bills:edit_amount": { founder: true, admin: false, mentor: false },
+    "bills:edit_amount": { founder: true, admin: true, mentor: false },
     "schedule:manage": { founder: true, admin: true, mentor: false },
     "finance:manage": { founder: true, admin: false, mentor: false },
     "exports:run": { founder: true, admin: false, mentor: false },

@@ -142,8 +142,9 @@ interface RawBillBalanceRow {
   paid_amount: number | string;
   balance: number | string;
   bill_status: BillStatus;
-  confirmed_payment_count: number;
-  voided_payment_count: number;
+  confirmed_payment_count?: number;
+  active_payments_count: number;
+  voided_payments_count: number;
   is_opening: boolean;
   invoice_number: string;
   due_date: string;
@@ -197,7 +198,7 @@ const UUID_REGEX =
 const MONTH_INPUT_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const BILL_BALANCE_COLUMNS =
-  "bill_id, enrollment_id, student_id, student_name, guardian_name, phone, program_id, program_name, class_group_id, class_group_name, mentor_id, mentor_name, enrollment_monthly_fee, month, amount, paid_amount, balance, bill_status, confirmed_payment_count, voided_payment_count, is_opening, invoice_number, due_date, payment_start, payment_end, settled_at, created_at";
+  "bill_id, enrollment_id, student_id, student_name, guardian_name, phone, program_id, program_name, class_group_id, class_group_name, mentor_id, mentor_name, enrollment_monthly_fee, month, amount, paid_amount, balance, bill_status, active_payments_count, voided_payments_count, is_opening, invoice_number, due_date, payment_start, payment_end, settled_at, created_at";
 
 function nextMonthStart(ym: string): string {
   const year = Number(ym.slice(0, 4));
@@ -508,8 +509,8 @@ export async function listPaymentsWorkspace(params: {
     paidAmount: Number(b.paid_amount ?? 0),
     balance: Number(b.balance ?? 0),
     billStatus: b.bill_status,
-    confirmedPaymentCount: b.confirmed_payment_count,
-    voidedPaymentCount: b.voided_payment_count,
+    confirmedPaymentCount: b.active_payments_count,
+    voidedPaymentCount: b.voided_payments_count,
     isOpening: Boolean(b.is_opening),
     invoiceNumber: b.invoice_number,
     dueDate: b.due_date,

@@ -334,13 +334,92 @@ Editing a class group's name or mentor automatically reflects on linked sessions
 - **SCH-9** A Mentor reads only their own `class_sessions` and `class_groups` (via RLS and server queries) and is refused from creating, editing, or cancelling any group or session.
 - **SCH-10** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`, and `pnpm build` pass.
 
-## 5. Teaching (outline)
+## 5. Teaching
 
-- Mentor sees only own classes and a short student list: no fee, bill or parent phone.
-- Session journal and attendance (present, excused, sick, absent). Draft first, then submit. Unchecked cells are not absent.
-- Monthly recap with the flag rule from `03-rules-and-roles.md`.
-- Broadcast tab: a copy-ready group report for WhatsApp.
-- Founder and Admin can monitor all classes.
+### User stories
+
+- As a Mentor, I can view my assigned classes, my own scheduled sessions, and a short student directory for my classes without seeing fees, bills, or parent phone numbers.
+- As a Mentor, I can record session journals and per-student attendance (`Hadir`, `Izin`, `Sakit`, `Alfa`) as a draft first, and submit them once the session date has arrived and all fields and attendance cells are filled.
+- As a Mentor, I can correct a submitted journal only by providing a written reason, preserving a full revision snapshot.
+- As a Mentor, I can view a monthly attendance recap with automatic `Perlu perhatian` flags and prepare a copy-ready WhatsApp group broadcast message.
+- As a Founder or Admin, I can monitor all mentors' submitted/draft journals, overdue unsubmitted sessions, and monthly attendance recaps across all classes.
+
+### Screens
+
+**5.1 Mentor home & class directory** (`/dashboard/my-classes`, Mentor; `/dashboard/teaching`, Founder and Admin monitor)
+
+- **Ringkasan (Mentor home):** displays next upcoming scheduled session, assigned class cards with active student counts, monthly counts (submitted journals, overdue unsubmitted sessions up to today in `Asia/Jakarta`, flagged students), and a quick list of sessions needing journals.
+- **Siswa kelas saya (Short student directory):** backed strictly by the `mentor_class_students` view. Filterable by class group, enrollment status (`Aktif`, `Menunggu`, `Lulus`, `Reject`, `Nonaktif`, `Semua status`), and search by student name or grade.
+- **`mentor_class_students` allowed columns:** `enrollment_id`, `class_group_id`, `class_group_name`, `program_name`, `student_name`, `grade`, `status`, `registered_on`, `course_started_on`, `start_month`, `finished_on`.
+- **Forbidden fields:** `phone`, `guardian_name`, `email`, `monthly_fee`, `bills`, `payments`, and `payment_windows` never appear in `mentor_class_students` or any Mentor query/response.
+
+**5.2 Session journal & attendance** (`/dashboard/journals`, Mentor)
+
+- One `session_journals` row per `class_sessions` row (`session_id` unique). Cancelled sessions (`state = 'cancelled'`) cannot have journals saved or submitted.
+- **Journal fields:**
+
+| Field | Required on draft | Required on submit | Rule |
+| --- | --- | --- | --- |
+| `material` (`Materi`) | no | yes | Text, max 3000 chars |
+| `submaterial` (`Sub materi`) | no | yes | Text, max 3000 chars |
+| `indicator` (`Indikator sukses`) | no | yes | Text, max 3000 chars |
+| `teaching_hours` (`Jumlah JP`) | no | no | Free text, max 20 chars (prototype `jp`; see PM open point) |
+| `obstacle` (`Kendala`) | no | no | Optional text, max 3000 chars |
+| `solution` (`Penanganan`) | no | no | Optional text, max 3000 chars |
+| `note` (`Catatan untuk wali`) | no | no | Optional text, max 3000 chars |
+
+- **Attendance (`attendance_records`):**
+  - Values: `present` (`H` / `Hadir`), `excused` (`I` / `Izin`), `sick` (`S` / `Sakit`), `absent` (`A` / `Alfa`), or `null` while `state = 'draft'`.
+  - Unchecked (`null`) is **not** counted as `absent`.
+  - UI includes a **Tandai semua Hadir** helper button.
+- **Roster rules:**
+  - Before submit, eligible roster = enrollments in `session.class_group_id` where `(status = 'active' OR (status IN ('graduated', 'rejected', 'stopped') AND finished_on IS NOT NULL AND finished_on >= session_date))` AND `(course_started_on IS NULL OR course_started_on <= session_date)` AND `(start_month IS NULL OR start_month <= month_of(session_date))`.
+  - When a journal is **submitted**, its roster is frozen in `attendance_records` and does not change if enrollments are later edited or transferred.
+- **Submit rules:**
+  1. `session_date <= today` in `Asia/Jakarta` (future sessions can only be saved as `draft`).
+  2. Frozen/eligible roster has at least 1 student.
+  3. `material`, `submaterial`, and `indicator` are non-empty.
+  4. Every roster student has a non-null attendance status.
+  5. First submit sets `state = 'submitted'` and `submitted_at = now()`.
+- **Post-submit revisions (`journal_revisions`):**
+  - Editing a `submitted` journal keeps `state = 'submitted'` (cannot revert to `draft`), requires a non-empty written `reason` (max 500 chars), checks optimistic concurrency (`updated_at` / version match), and inserts a `journal_revisions` row (`journal_id`, `reason`, `snapshot` JSONB of prior journal + attendance before edit, `changed_by`, `changed_at`). `journal_revisions` is insert-only (trigger blocks `UPDATE` and `DELETE`).
+
+**5.3 Monthly attendance recap & flag rule** (Mentor & Founder/Admin monitor)
+
+- Calculated on demand for a selected `YYYY-MM` (and optional class group / mentor filter) from **submitted** journals only (`state = 'submitted'`). Drafts and `null` cells are excluded.
+- Per `(class_group_id, enrollment_id)`: counts `H`, `I`, `S`, `A`, `total = H + I + S + A`, and `percentage = round(H / total * 100)`.
+- **Flag rule (`Perlu perhatian`):** `A >= 2` OR (`total >= 3` AND `H / total < 0.75`). Flagged students sort first, then alphabetically by name.
+
+**5.4 Broadcast tab** (Mentor)
+
+- Lists `submitted` journals for the selected month/class.
+- Generates an editable Indonesian plain-text WhatsApp group report (greeting, class name, date & time WIB, mentor name, `material`, `submaterial`, `indicator`, optional `obstacle`/`solution`/`note`, and per-student attendance list).
+- Provides **Salin pesan** (clipboard copy) and **Salin & buka grup** opening `class_groups.whatsapp_group_url` (`https://chat.whatsapp.com/...`) in a new tab. Nothing is sent automatically; shows a notice if the class group has no WhatsApp link yet.
+
+**5.5 Founder & Admin monitoring** (`/dashboard/teaching`, Founder and Admin)
+
+- **Pemantauan:** KPI cards (submitted journals, draft journals, overdue unsubmitted sessions up to today, flagged students), filterable by month, mentor, and class group; journal table with **Lihat detail** (including `journal_revisions` history); overdue unsubmitted sessions table.
+- **Rekap kehadiran:** Monthly attendance recap table across all classes with `Perlu perhatian` badges.
+- **Mentor & grup:** Read-only overview of mentor accounts, assigned classes, active student counts, and WhatsApp group links (with links to `/dashboard/users` for Founder account setup and `/dashboard/schedule` for class group assignment).
+
+### Rules
+
+- **Strict Mentor data isolation:** RLS and server queries block Mentors from `students`, `enrollments`, `bills`, `payments`, `payment_windows`, `expenses`, and `audit_log`. Mentors read only `mentor_class_students`, `class_groups`, and `class_sessions` for their own classes, and read/write only their own `session_journals` and `attendance_records` (`mentor_id = auth.uid()`).
+- **Founder & Admin monitoring:** Founder and Admin read all `session_journals`, `attendance_records`, `journal_revisions`, and `mentor_class_students` for monitoring, and do not write/submit mentor journals (`04-data-model.md`).
+- **Audit:** Every journal mutation writes an `audit_log` row (`journal.draft_save`, `journal.submit`, `journal.revise` with `reason`) in the same database transaction.
+
+### Done when
+
+- **TCH-1** Mentor home (`/dashboard/my-classes`) shows only the signed-in Mentor's assigned classes, sessions, and `mentor_class_students` directory without any phone, guardian, fee, or bill fields.
+- **TCH-2** `mentor_class_students` view returns only the allowed columns for the Mentor's own class groups (enforced by RLS/view) and Mentor queries on `students` / `enrollments` are refused.
+- **TCH-3** Mentor can save a `draft` journal with partial fields and partial/null attendance, and drafts do not appear in the monthly recap.
+- **TCH-4** Submitting a journal is refused if the session is `cancelled`, in the future (`Asia/Jakarta`), has an empty roster, is missing `material`/`submaterial`/`indicator`, or has any `null` attendance cell (unchecked is not absent).
+- **TCH-5** First save freezes the eligible roster; submitted attendance roster stays unchanged even if enrollments change later.
+- **TCH-6** Editing a `submitted` journal requires a non-empty `reason`, enforces concurrency check, and writes an insert-only `journal_revisions` snapshot row.
+- **TCH-7** Monthly recap counts `submitted` journals only and flags students with `A >= 2` or (`total >= 3` and `H / total < 75%`).
+- **TCH-8** Broadcast tab builds the copy-ready Indonesian group report and opens the validated `chat.whatsapp.com` group link without sending automatically.
+- **TCH-9** Founder and Admin can monitor all classes, journals, revision history, overdue sessions, and monthly attendance recaps on `/dashboard/teaching` (read-only on journal writes).
+- **TCH-10** Every journal draft, submit, and revision writes an `audit_log` row, and `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`, and `pnpm build` pass.
 
 ## 6. Finance and exports (outline)
 

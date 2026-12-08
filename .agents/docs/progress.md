@@ -4,9 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 6B (Class schedule basics `/dashboard/schedule`) complete (`SCH-1..SCH-10`, `T6-1..T6-4`). Waiting for PM approval before Task 7.
+Phase: Task 7A (Detailed `SPEC.md` section 5 for Teaching) complete on `task-7-teaching-spec`. Waiting for PM approval and answers to open points before Task 7B.
 
 ## Done
+
+- [x] Task 7A: Detailed `SPEC.md` section 5 (Teaching `TCH-1..TCH-10`) on `task-7-teaching-spec`
 
 - [x] Task 6B: Class schedule basics (`20261208000001_class_sessions_schedule.sql` `session_tsrange` + `class_sessions` + `btree_gist` exclusion + soft-cancel trigger + atomic RPCs, 20 pgTAP tests, pure schedule rules + actions tests, `/dashboard/schedule` UI with class groups, recurring generator, month/week calendar, list view, reschedule, soft-cancel, and Mentor read-only own sessions) — SCH-1..SCH-10, T6-1..T6-4 pass
 - [x] Task 6A: Detailed `SPEC.md` section 4 (Class schedule) on `task-6-schedule-spec`, approved and merged into `main`
@@ -49,6 +51,7 @@ Phase: Task 6B (Class schedule basics `/dashboard/schedule`) complete (`SCH-1..S
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-08 | Task 7A complete: detailed `SPEC.md` section 5 (Teaching `TCH-1..TCH-10`) on `task-7-teaching-spec`; waiting for PM answers on open points before Task 7B |
 | 2026-12-08 | Task 6B complete: built `20261208000001_class_sessions_schedule.sql` (`session_tsrange` `IMMUTABLE` helper, `class_sessions` with `btree_gist` overlap exclusion, delete-block trigger, RLS, atomic RPCs `update_class_group_with_audit`, `generate_class_sessions_with_audit`, `reschedule_class_session_with_audit`, `cancel_class_session_with_audit`), 20 pgTAP SQL tests, pure rules + actions tests, `/dashboard/schedule` UI (class groups, recurring generator, month/week calendar, list view, filters, reschedule, soft-cancel, Mentor read-only own sessions); verified `lint`, `typecheck`, `test`, `db:test`, and `build` |
 | 2026-12-08 | Task 6A complete: detailed `SPEC.md` section 4 (`SCH-1..SCH-10`, Task 6B basics vs Task 9 polish) on `task-6-schedule-spec`; waiting for PM confirmation before Task 6B |
 | 2026-12-08 | Task 5B complete: detailed `SPEC.md` section 3 (`PAY-1..PAY-14`), added `pdf-lib` (`1.17.1`), built `20261207000002_payments_and_billing.sql` (`payment_windows`, `bills`, `bill_amount_changes`, `payments`, `opening_balances`, `month_reopenings`, `bill_balances` view, `record_payment` row-locked + `request_id` idempotent, `void_payment` Founder-only, `change_bill_amount`, `is_month_locked`, `ADM-5`/`STU-7` first-bill completion), pure rules + `pdf-lib` `/api/invoices/[billId]/pdf`, `/dashboard/payments` UI (`wa.me` composer, cutover saldo awal); verified `lint`, `typecheck`, `test` (65), `db:test` (160), and `build` |

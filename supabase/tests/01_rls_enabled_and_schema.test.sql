@@ -33,6 +33,7 @@ select is(
     'bill_amount_changes',
     'bills',
     'class_groups',
+    'class_sessions',
     'enrollment_status_history',
     'enrollments',
     'month_reopenings',

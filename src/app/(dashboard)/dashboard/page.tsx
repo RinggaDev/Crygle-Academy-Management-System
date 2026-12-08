@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShieldCheck, Upload, UserCog, Users } from "lucide-react";
+import { ArrowRight, Mail, ShieldCheck, Upload, UserCog, Users, Wallet } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 
@@ -51,6 +51,17 @@ export default async function DashboardPage() {
             >
               <Upload className="h-4 w-4" />
               Impor Excel siswa
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "payments:record") && (
+            <Link
+              href="/dashboard/payments"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              <Wallet className="h-4 w-4" />
+              Pembayaran &amp; invoice
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}

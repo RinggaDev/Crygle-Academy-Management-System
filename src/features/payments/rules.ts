@@ -1,8 +1,20 @@
 import { isValidRupiah } from "@/lib/money";
-import { isValidIsoDate, type EnrollmentStatus } from "@/features/students/rules";
+import type { EnrollmentStatus } from "@/features/students/constants";
 import type { BillStatus } from "./constants";
 
 const MAX_RUPIAH = 1_000_000_000;
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_REGEX.test(value)) {
+    return false;
+  }
+  const dt = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) {
+    return false;
+  }
+  return dt.toISOString().slice(0, 10) === value;
+}
 
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {

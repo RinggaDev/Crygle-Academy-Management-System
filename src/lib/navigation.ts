@@ -47,7 +47,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/payments",
     icon: "payments",
     requiredAction: "payments:record",
-    comingSoon: true,
   },
   {
     id: "schedule",

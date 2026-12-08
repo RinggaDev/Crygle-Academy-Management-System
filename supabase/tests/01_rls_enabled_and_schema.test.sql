@@ -29,6 +29,7 @@ select is(
   ),
   array[
     'app_settings',
+    'attendance_records',
     'audit_log',
     'bill_amount_changes',
     'bills',
@@ -36,6 +37,7 @@ select is(
     'class_sessions',
     'enrollment_status_history',
     'enrollments',
+    'journal_revisions',
     'month_reopenings',
     'opening_balances',
     'payment_windows',
@@ -44,6 +46,7 @@ select is(
     'programs',
     'registration_attempts',
     'registrations',
+    'session_journals',
     'students'
   ]::text[],
   'T1-2 exact schema tables exist and no out-of-scope tables were created'

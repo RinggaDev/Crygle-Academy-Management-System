@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShieldCheck, Upload, UserCog, Users, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Mail, ShieldCheck, Upload, UserCog, Users, Wallet } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 
@@ -62,6 +62,20 @@ export default async function DashboardPage() {
             >
               <Wallet className="h-4 w-4" />
               Pembayaran &amp; invoice
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {(can(user.role, "schedule:manage") ||
+            can(user.role, "teaching:write_own")) && (
+            <Link
+              href="/dashboard/schedule"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              <CalendarDays className="h-4 w-4" />
+              {can(user.role, "schedule:manage")
+                ? "Jadwal kelas"
+                : "Jadwal mengajar saya"}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}

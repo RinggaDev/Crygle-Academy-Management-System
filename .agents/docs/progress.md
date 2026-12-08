@@ -4,9 +4,12 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 5B (Class payments and invoices `/dashboard/payments` + `/api/invoices/[billId]/pdf`) complete (`PAY-1..PAY-14`, `ADM-5`, `STU-7`, `T5-1..T5-7`). Waiting for PM approval before Task 6.
+Phase: Task 6B (Class schedule basics `/dashboard/schedule`) complete (`SCH-1..SCH-10`, `T6-1..T6-4`). Waiting for PM approval before Task 7.
 
 ## Done
+
+- [x] Task 6B: Class schedule basics (`20261208000001_class_sessions_schedule.sql` `session_tsrange` + `class_sessions` + `btree_gist` exclusion + soft-cancel trigger + atomic RPCs, 20 pgTAP tests, pure schedule rules + actions tests, `/dashboard/schedule` UI with class groups, recurring generator, month/week calendar, list view, reschedule, soft-cancel, and Mentor read-only own sessions) — SCH-1..SCH-10, T6-1..T6-4 pass
+- [x] Task 6A: Detailed `SPEC.md` section 4 (Class schedule) on `task-6-schedule-spec`, approved and merged into `main`
 
 - [x] Task 5B: Class payments & invoices (`20261207000002_payments_and_billing.sql` tables, `bill_balances` view, `record_payment`, `void_payment`, `change_bill_amount`, `is_month_locked`, `ADM-5`/`STU-7` first-bill completion, pure billing/invoice/`wa.me` rules, `pdf-lib` server PDF route `/api/invoices/[billId]/pdf`, `/dashboard/payments` UI with cutover saldo awal) — PAY-1..PAY-14, ADM-5, STU-7, T5-1..T5-7 pass
 - [x] Task 4: Student data pages & Excel import (`/dashboard/students` list with server-side search/filters/pagination, add/edit student modal with status history, needs-review quick fix, `/dashboard/students/import` upload/preview/confirm using `exceljs`, `20261207000001_students_and_import_rpcs.sql`, updated `02-architecture.md`, `04-data-model.md`, `SPEC.md` `STU-7` note, and `student-import/SKILL.md`) — STU-1..STU-10, ADM-9..ADM-10, T4-1..T4-5 pass
@@ -26,7 +29,7 @@ Phase: Task 5B (Class payments and invoices `/dashboard/payments` + `/api/invoic
 
 - [ ] PM answers the open points (see `decisions.md`). Defaults apply until then.
 - [x] Task 0 to Task 5 in `docs/06-kickoff.md`
-- [ ] Task 6: Detail `SPEC.md` section 4 (Class schedule) and build basics
+- [x] Task 6: Detail `SPEC.md` section 4 (Class schedule) and build basics (Task 6B complete; schedule PDF & polish in Task 9)
 
 - [ ] Make each outlined module in `SPEC.md` detailed before building it
 - [ ] Project scaffold: Next.js + Supabase, migrations, auth and roles
@@ -46,6 +49,7 @@ Phase: Task 5B (Class payments and invoices `/dashboard/payments` + `/api/invoic
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-08 | Task 6B complete: built `20261208000001_class_sessions_schedule.sql` (`session_tsrange` `IMMUTABLE` helper, `class_sessions` with `btree_gist` overlap exclusion, delete-block trigger, RLS, atomic RPCs `update_class_group_with_audit`, `generate_class_sessions_with_audit`, `reschedule_class_session_with_audit`, `cancel_class_session_with_audit`), 20 pgTAP SQL tests, pure rules + actions tests, `/dashboard/schedule` UI (class groups, recurring generator, month/week calendar, list view, filters, reschedule, soft-cancel, Mentor read-only own sessions); verified `lint`, `typecheck`, `test`, `db:test`, and `build` |
 | 2026-12-08 | Task 6A complete: detailed `SPEC.md` section 4 (`SCH-1..SCH-10`, Task 6B basics vs Task 9 polish) on `task-6-schedule-spec`; waiting for PM confirmation before Task 6B |
 | 2026-12-08 | Task 5B complete: detailed `SPEC.md` section 3 (`PAY-1..PAY-14`), added `pdf-lib` (`1.17.1`), built `20261207000002_payments_and_billing.sql` (`payment_windows`, `bills`, `bill_amount_changes`, `payments`, `opening_balances`, `month_reopenings`, `bill_balances` view, `record_payment` row-locked + `request_id` idempotent, `void_payment` Founder-only, `change_bill_amount`, `is_month_locked`, `ADM-5`/`STU-7` first-bill completion), pure rules + `pdf-lib` `/api/invoices/[billId]/pdf`, `/dashboard/payments` UI (`wa.me` composer, cutover saldo awal); verified `lint`, `typecheck`, `test` (65), `db:test` (160), and `build` |
 | 2026-12-07 | Task 4 complete: built `20261207000001_students_and_import_rpcs.sql` (`student_enrollment_list` view, `create_student_enrollment_with_audit`, `update_student_enrollment_with_audit`, `import_students_batch_with_audit`, imported `graduated` constraint adjustment), pure student & duration rules (`STU-2..STU-9`), pure `exceljs` parser/mapper + fake `.xlsx` test suite (`ADM-9`, `ADM-10`, `T4-2`), `/dashboard/students` + needs-review fix + `/dashboard/students/import`, updated `02-architecture.md`, `04-data-model.md`, `SPEC.md` (`STU-7` note), and `student-import/SKILL.md`; verified `lint`, `typecheck`, `test` (55), `db:test` (125), and `build` |

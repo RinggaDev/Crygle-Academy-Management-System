@@ -18,7 +18,7 @@ Read `01-scope.md` (limits) and `03-rules-and-roles.md` (rules) first. This file
 | 1 | Admissions | Detailed |
 | 2 | Student data | Detailed |
 | 3 | Class payments | Detailed |
-| 4 | Class schedule | Outline |
+| 4 | Class schedule | Detailed |
 | 5 | Teaching | Outline |
 | 6 | Finance and exports | Outline |
 | 7 | Access, users and audit | Detailed |
@@ -257,12 +257,82 @@ No proof file upload in version 1 (`payments.proof_path` stays nullable in Postg
 - **PAY-13** WhatsApp `wa.me` links normalize guardian numbers (`0...` -> `62...`, `8...` -> `628...`, `62...` -> `62...`) and URL-encode plain-text reminder and invoice messages without sending anything automatically (`T5-5`).
 - **PAY-14** Every billing and payment action writes an `audit_log` row, and a Mentor is refused on the server and by RLS from every money page, route, table, and column (`T5-6`).
 
-## 4. Class schedule (outline)
+## 4. Class schedule
 
-- Class groups (name, mentor) and sessions (date, start, end, mentor, room, Online or Offline).
-- Recurring generator: month, weekdays, start and end time, holiday dates to skip. It creates real dated sessions.
-- Conflict check: two sessions with the same normalized class name that overlap in time on the same date are refused. Different class names may run at the same time.
-- Per-session reschedule or cancel. Schedule PDF.
+### User stories
+
+- As a Founder or Admin, I can manage full class groups (name, program, mentor, optional WhatsApp group link, active/inactive status).
+- As a Founder or Admin, I can generate a full month of recurring class sessions from a weekly weekday pattern while skipping holiday dates, without creating duplicates or overlapping schedules.
+- As a Founder or Admin, I can view sessions by week or month (calendar or list), filter by class group and mentor, and reschedule or cancel individual sessions.
+- As a Mentor, I can view my own scheduled sessions only, and cannot create, edit, cancel, or view other mentors' schedules.
+
+### Task 6B (basics) vs Task 9 (polish)
+
+- **Build in Task 6B (basics):** full Class groups management, recurring session generator (repeat-safe), database + app conflict checks, month/week list & calendar views with class group and mentor filters, per-session reschedule and cancel (`state = 'cancelled'` keeps the row), Mentor read-only own-sessions view, and audit rows.
+- **Defer to Task 9 (polish):** Schedule PDF export (per-group and combined monthly schedule + payment window PDF) and enhanced calendar/print layouts.
+
+### Screens
+
+**4.1 Class groups management** (`/dashboard/schedule/groups` or tab/drawer on `/dashboard/schedule`, Founder and Admin)
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| Name (`name`) | yes | Text, max 150 chars. Duplicate display names are allowed (`04-data-model.md`) |
+| Program (`program_id`) | yes | Active program from `programs` |
+| Mentor (`mentor_id`) | yes | Enabled profile with role `mentor` |
+| WhatsApp group URL (`whatsapp_group_url`) | no | Must match `^https://chat\.whatsapp\.com/[A-Za-z0-9_-]+$` if provided |
+| Active (`is_active`) | yes | Boolean, default `true` |
+
+Editing a class group's name or mentor automatically reflects on linked sessions when displayed (joined live by `class_group_id`).
+
+**4.2 Schedule workspace** (`/dashboard/schedule`, Founder and Admin; Mentor sees own sessions read-only)
+
+- Views: **Kalender** (month grid and week view) and **Daftar** (chronological list), with period selector (`YYYY-MM` or week), filter by **Kelompok kelas**, filter by **Mentor** (Founder/Admin), and search by class/room.
+- Cancelled sessions (`state = 'cancelled'`) remain stored and visible with badge `Dibatalkan` (never hard-deleted).
+- Actions (Founder and Admin only): **Buat jadwal berulang**, **Kelompok kelas**, and per-session **Edit / Jadwal ulang** and **Batalkan sesi**.
+
+**4.3 Recurring session generator dialog** (`Buat jadwal berulang`, Founder and Admin)
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| Class group (`class_group_id`) | yes | Active class group; defaults session mentor |
+| Month (`month`) | yes | `YYYY-MM` |
+| Weekdays (`weekdays`) | yes | At least one weekday (`0` Sun .. `6` Sat) |
+| Start / End time (`start_time`, `end_time`) | yes | `HH:MM` (WIB), `start_time < end_time` |
+| Mentor (`mentor_id`) | yes | Defaults to class group's mentor; must be enabled `mentor` |
+| Mode (`mode`) | yes | `online` or `offline` |
+| Room / link (`room`) | no | Text (room name or meeting link) |
+| Holiday exclusions (`exclusions`) | no | Comma-separated `YYYY-MM-DD` dates to skip |
+
+- Preview/dry-run or direct atomic insert creates one `class_sessions` row (`state = 'scheduled'`) per matching date in `month` not in `exclusions`.
+- Repeat-safe: re-running the exact same pattern skips dates that already have an identical scheduled session for that `class_group_id`, `session_date`, `start_time`, and `end_time`, while still refusing partial overlaps.
+
+**4.4 Per-session reschedule / cancel dialog** (Founder and Admin)
+
+- Fields: `session_date`, `start_time`, `end_time` (`start_time < end_time`), `mentor_id`, `mode`, `room`.
+- Rescheduling runs the conflict checks against all other `scheduled` sessions.
+- **Batalkan sesi** sets `state = 'cancelled'` (keeps the row and any linked journal intact).
+
+### Rules
+
+- **Database conflict rule:** `btree_gist` exclusion constraint on `class_sessions` (`class_group_id`, `session_date`, `tsrange`) where `state = 'scheduled'`. A class group cannot overlap itself.
+- **App conflict rule:** Two `scheduled` sessions with the same normalized class name (`NFKC`, trimmed, single-spaced, lower-cased) and overlapping time (`a.start < b.end && a.end > b.start`) on the same `session_date` are refused, even across different `class_group_id`s.
+- **Allowed non-conflicts:** Touching times (`a.end == b.start`) are allowed; different normalized class names may run concurrently even with the same mentor or room; `cancelled` sessions do not block new sessions.
+- **Permissions:** Founder and Admin manage class groups and sessions. Mentor can read only `class_groups` where `mentor_id = auth.uid()` and `class_sessions` where `mentor_id = auth.uid()` (or group's `mentor_id = auth.uid()`), and cannot create, edit, or cancel.
+- **Audit:** Write an `audit_log` row for `class_group.create`, `class_group.update`, `session.generate`, `session.reschedule`, and `session.cancel` in the same transaction.
+
+### Done when
+
+- **SCH-1** Founder and Admin can create, edit, and activate/deactivate class groups with program, enabled mentor, and validated `chat.whatsapp.com` URL.
+- **SCH-2** Recurring generator creates real dated `class_sessions` for the chosen month and weekdays, skipping holiday dates, and is repeat-safe on identical re-runs.
+- **SCH-3** Database exclusion constraint refuses overlapping `scheduled` sessions for the same `class_group_id` on the same date.
+- **SCH-4** App conflict check refuses overlapping `scheduled` sessions with the same normalized class name on the same date, allows different class names at the same time, allows touching endpoints (`end == start`), and ignores `cancelled` sessions.
+- **SCH-5** Founder and Admin can view sessions by week and month (calendar and list) and filter by class group and mentor.
+- **SCH-6** Per-session reschedule updates date/time/mentor/room/mode while enforcing conflict checks (`start_time < end_time`).
+- **SCH-7** Cancelling a session sets `state = 'cancelled'` and keeps the database row visible as `Dibatalkan`.
+- **SCH-8** Every class group and session write records an `audit_log` row.
+- **SCH-9** A Mentor reads only their own `class_sessions` and `class_groups` (via RLS and server queries) and is refused from creating, editing, or cancelling any group or session.
+- **SCH-10** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`, and `pnpm build` pass.
 
 ## 5. Teaching (outline)
 

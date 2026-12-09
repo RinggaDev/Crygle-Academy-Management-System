@@ -82,7 +82,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/audit",
     icon: "audit",
     requiredAction: "audit:read",
-    comingSoon: true,
   },
   {
     id: "users",

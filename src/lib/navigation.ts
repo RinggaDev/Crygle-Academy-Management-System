@@ -61,7 +61,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/finance",
     icon: "finance",
     requiredAction: "finance:manage",
-    comingSoon: true,
   },
   {
     id: "teaching-monitor",
@@ -76,7 +75,6 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     href: "/dashboard/exports",
     icon: "exports",
     requiredAction: "exports:run",
-    comingSoon: true,
   },
   {
     id: "audit",

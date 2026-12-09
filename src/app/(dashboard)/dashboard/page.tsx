@@ -100,6 +100,26 @@ export default async function DashboardPage() {
             </Link>
           )}
 
+          {can(user.role, "finance:manage") && (
+            <Link
+              href="/dashboard/finance"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              Keuangan
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
+          {can(user.role, "exports:run") && (
+            <Link
+              href="/dashboard/exports"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#506f8e] transition hover:bg-[#f7fafe]"
+            >
+              Ekspor laporan
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+
           {can(user.role, "users:manage") && (
             <Link
               href="/dashboard/users"

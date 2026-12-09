@@ -4,10 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 8A (Detailed `SPEC.md` section 6 for Finance and exports) complete on `task-8-finance-spec`. Waiting for PM approval and answers to open points before Task 8B.
+Phase: Task 8B (Finance & exports `/dashboard/finance`, `/dashboard/exports`, `/api/exports/[month]/*`) complete (`FIN-1..FIN-8`, `EXP-1..EXP-5`, `T8-1..T8-6`). Waiting for PM approval before Task 9.
 
 ## Done
 
+- [x] Task 8B: Finance & exports (`20261209000001_finance_and_exports.sql` `expense_categories`, `expenses`, `expense_history`, `month_summaries`, private `reports` bucket, Founder-only RLS, month lock, atomic RPCs, pure rules, `pdf-lib` & `exceljs` & recap CSV exports, `/dashboard/finance`, `/dashboard/exports`) — FIN-1..FIN-8, EXP-1..EXP-5, T8-1..T8-6 pass
 - [x] Task 8A: Detailed `SPEC.md` section 6 (Finance & exports `FIN-1..FIN-8`, `EXP-1..EXP-5`) on `task-8-finance-spec`
 
 - [x] Task 7B: Teaching (`20261208000002_teaching_journals_attendance.sql` `session_journals`, `attendance_records`, `journal_revisions` insert-only, `mentor_class_students` view, RLS + `save_session_journal_with_audit` RPC, pure rules & tests, `/dashboard/my-classes`, `/dashboard/journals`, `/dashboard/teaching`) — TCH-1..TCH-10, T7-1..T7-4 pass
@@ -54,6 +55,7 @@ Phase: Task 8A (Detailed `SPEC.md` section 6 for Finance and exports) complete o
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-09 | Task 8B complete: built `20261209000001_finance_and_exports.sql` (`expense_categories`, `expenses`, `expense_history`, `month_summaries`, private `reports` bucket, Founder-only RLS, month lock, atomic RPCs), `10_finance_and_exports.test.sql` (20 pgTAP tests), pure rules + export tests (`rules.test.ts`, `exports.test.ts`), `/dashboard/finance`, `/dashboard/exports`, `/api/exports/[month]/{pdf,xlsx,attendance}`; verified `lint`, `typecheck`, `test`, `db:test`, and `build` |
 | 2026-12-09 | Task 8A complete: detailed `SPEC.md` section 6 (`FIN-1..FIN-8`, `EXP-1..EXP-5`) on `task-8-finance-spec`; waiting for PM answers on open points before Task 8B |
 | 2026-12-08 | Task 7B complete: built `20261208000002_teaching_journals_attendance.sql` (`session_journals`, `attendance_records`, `journal_revisions` insert-only, `mentor_class_students` view, RLS, `save_session_journal_with_audit`), `09_teaching.test.sql` (18 pgTAP tests), pure rules + actions tests (`rules.test.ts`, `actions.test.ts`), `/dashboard/my-classes`, `/dashboard/journals`, and `/dashboard/teaching`; verified `lint`, `typecheck`, `test`, and `build` |
 | 2026-12-08 | Task 7A complete: detailed `SPEC.md` section 5 (Teaching `TCH-1..TCH-10`) on `task-7-teaching-spec`; waiting for PM answers on open points before Task 7B |

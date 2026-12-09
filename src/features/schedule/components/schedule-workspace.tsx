@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Download,
   Edit3,
   FileText,
   Layers,
@@ -259,33 +260,51 @@ export function ScheduleWorkspace({
           </p>
         </div>
 
-        {workspace.canManage && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setModal({ type: "groups", editing: null, creating: false })
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#304357] transition hover:bg-[#f7fafe]"
-            >
-              <Layers className="h-3.5 w-3.5 text-[#235F9C]" />
-              Kelompok kelas ({workspace.classGroups.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const defaultGroup = activeGroups[0];
-                setGenGroupId(defaultGroup?.id ?? "");
-                setGenMentorId(defaultGroup?.mentorId ?? "");
-                setModal({ type: "generate" });
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#235F9C] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#1B4B7C]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Buat jadwal berulang
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/schedule/pdf?${new URLSearchParams({
+              month: currentFilters.month,
+              ...(currentFilters.classGroupId
+                ? { classGroup: currentFilters.classGroupId }
+                : {}),
+              ...(currentFilters.mentorId
+                ? { mentor: currentFilters.mentorId }
+                : {}),
+              ...(currentFilters.q ? { q: currentFilters.q } : {}),
+            }).toString()}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#304357] transition hover:bg-[#f7fafe]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#235F9C]" />
+            Unduh PDF jadwal
+          </a>
+          {workspace.canManage && (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setModal({ type: "groups", editing: null, creating: false })
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6e2ef] bg-white px-3.5 py-2 text-xs font-medium text-[#304357] transition hover:bg-[#f7fafe]"
+              >
+                <Layers className="h-3.5 w-3.5 text-[#235F9C]" />
+                Kelompok kelas ({workspace.classGroups.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const defaultGroup = activeGroups[0];
+                  setGenGroupId(defaultGroup?.id ?? "");
+                  setGenMentorId(defaultGroup?.mentorId ?? "");
+                  setModal({ type: "generate" });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#235F9C] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#1B4B7C]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Buat jadwal berulang
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {notice && (

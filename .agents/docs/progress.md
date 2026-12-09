@@ -4,9 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 7B (Teaching `/dashboard/my-classes`, `/dashboard/journals`, `/dashboard/teaching`) complete (`TCH-1..TCH-10`, `T7-1..T7-4`). Waiting for PM approval before Task 8.
+Phase: Task 8A (Detailed `SPEC.md` section 6 for Finance and exports) complete on `task-8-finance-spec`. Waiting for PM approval and answers to open points before Task 8B.
 
 ## Done
+
+- [x] Task 8A: Detailed `SPEC.md` section 6 (Finance & exports `FIN-1..FIN-8`, `EXP-1..EXP-5`) on `task-8-finance-spec`
 
 - [x] Task 7B: Teaching (`20261208000002_teaching_journals_attendance.sql` `session_journals`, `attendance_records`, `journal_revisions` insert-only, `mentor_class_students` view, RLS + `save_session_journal_with_audit` RPC, pure rules & tests, `/dashboard/my-classes`, `/dashboard/journals`, `/dashboard/teaching`) — TCH-1..TCH-10, T7-1..T7-4 pass
 - [x] Task 7A: Detailed `SPEC.md` section 5 (Teaching `TCH-1..TCH-10`) on `task-7-teaching-spec`
@@ -52,6 +54,7 @@ Phase: Task 7B (Teaching `/dashboard/my-classes`, `/dashboard/journals`, `/dashb
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-09 | Task 8A complete: detailed `SPEC.md` section 6 (`FIN-1..FIN-8`, `EXP-1..EXP-5`) on `task-8-finance-spec`; waiting for PM answers on open points before Task 8B |
 | 2026-12-08 | Task 7B complete: built `20261208000002_teaching_journals_attendance.sql` (`session_journals`, `attendance_records`, `journal_revisions` insert-only, `mentor_class_students` view, RLS, `save_session_journal_with_audit`), `09_teaching.test.sql` (18 pgTAP tests), pure rules + actions tests (`rules.test.ts`, `actions.test.ts`), `/dashboard/my-classes`, `/dashboard/journals`, and `/dashboard/teaching`; verified `lint`, `typecheck`, `test`, and `build` |
 | 2026-12-08 | Task 7A complete: detailed `SPEC.md` section 5 (Teaching `TCH-1..TCH-10`) on `task-7-teaching-spec`; waiting for PM answers on open points before Task 7B |
 | 2026-12-08 | Task 6B complete: built `20261208000001_class_sessions_schedule.sql` (`session_tsrange` `IMMUTABLE` helper, `class_sessions` with `btree_gist` overlap exclusion, delete-block trigger, RLS, atomic RPCs `update_class_group_with_audit`, `generate_class_sessions_with_audit`, `reschedule_class_session_with_audit`, `cancel_class_session_with_audit`), 20 pgTAP SQL tests, pure rules + actions tests, `/dashboard/schedule` UI (class groups, recurring generator, month/week calendar, list view, filters, reschedule, soft-cancel, Mentor read-only own sessions); verified `lint`, `typecheck`, `test`, `db:test`, and `build` |

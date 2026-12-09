@@ -421,13 +421,75 @@ Editing a class group's name or mentor automatically reflects on linked sessions
 - **TCH-9** Founder and Admin can monitor all classes, journals, revision history, overdue sessions, and monthly attendance recaps on `/dashboard/teaching` (read-only on journal writes).
 - **TCH-10** Every journal draft, submit, and revision writes an `audit_log` row, and `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`, and `pnpm build` pass.
 
-## 6. Finance and exports (outline)
+## 6. Finance and exports
 
-- Expenses: name, category, amount, date. Default categories: Honor mentor, Operasional, Lainnya. The Founder can add categories. No duplicate category names, ignoring case.
-- Edit and cancel need a reason. Cancelled expenses can be restored with a reason. History is kept.
-- Monthly summary: billed, unpaid, received, expenses, mentor honor, net cash. Received uses the payment date, not the invoice month. Voided payments do not count.
-- Month lock and reopen: see `03-rules-and-roles.md`.
-- Exports: monthly PDF and .xlsx, Founder only.
+### User stories
+
+- As the Founder, I can record, edit, cancel, and restore expenses with written reasons and full change history, and add custom expense categories without case-insensitive duplicates.
+- As the Founder, I can view monthly financial summaries (billed, unpaid, received, expenses, mentor honor, net cash, opening cash, closing cash) and an on-demand all-time cash summary.
+- As the Founder, I can reopen a locked past month with a written reason and close it again when corrections are complete.
+- As the Founder, I can generate, store, and download fixed-layout monthly PDF and Excel (`.xlsx`) reports from the private `reports` bucket.
+- Admin and Mentor have zero access to expenses, cash reports, month reopenings, or exports.
+
+### Screens
+
+**6.1 Finance workspace** (`/dashboard/finance`, Founder only)
+
+- **Period selector:** `YYYY-MM` month picker + **Lihat keseluruhan** toggle for on-demand all-time summary.
+- **Summary cards (monthly):**
+  - **Total tagihan (`billed`)**: `SUM(bills.amount)` where `bills.billing_month = M`.
+  - **Sisa tagihan (`unpaid`)**: `SUM(GREATEST(0, bill_balances.balance))` where `bills.billing_month = M`.
+  - **Pendapatan diterima (`received`)**: `SUM(payments.amount)` where `payments.voided_at IS NULL` and `payments.paid_on` is in month `M` (by payment date, not invoice month).
+  - **Honor mentor (`mentor_honor`)**: `SUM(expenses.amount)` where `expenses.cancelled_at IS NULL`, `expenses.spent_on` is in month `M`, and category is `Honor mentor`.
+  - **Total pengeluaran (`expenses_total`)**: `SUM(expenses.amount)` where `expenses.cancelled_at IS NULL` and `expenses.spent_on` is in month `M`.
+  - **Hasil bersih kas (`net_cash`)**: `received - expenses_total`.
+  - **Saldo awal (`opening_cash`) & Saldo akhir (`closing_cash`)**: `opening_cash` = `opening_balances.opening_cash` in cutover month (or previous month's `closing_cash`); `closing_cash = opening_cash + net_cash`.
+- **Month lock banner & controls:** Shows whether month `M` is **Terbuka** or **Terkunci**. When locked, displays **Buka kembali bulan** (requires written `reason`); when reopened, displays **Tutup kembali bulan**.
+- **Expenses table & filters:** Filter by status (`Semua`, `Aktif`, `Dibatalkan`) and category. Cancelled rows remain visible with `Dibatalkan` badge and `cancel_reason`, excluded from totals.
+- **Expense forms & dialogs:**
+  - **Catat / Edit pengeluaran:** `name` (required, max 200 chars), `category_id` (required), `amount` (whole rupiah `1..1.000.000.000`), `spent_on` (`YYYY-MM-DD`). Editing requires written `reason` and is blocked if cancelled or if old/new `spent_on` is in a locked month.
+  - **Batalkan / Pulihkan pengeluaran:** requires written `reason`, blocked if `spent_on` is in a locked month.
+  - **Riwayat pengeluaran:** displays insert-only `expense_history` (`edit`, `cancel`, `restore` with timestamps, `reason`, `before`/`after`).
+  - **Tambah kategori:** `name` (max 80 chars). Refuses duplicates ignoring case (`lower(trim(name))`). Seeded defaults: `Honor mentor`, `Operasional`, `Lainnya`. Deleting a category is not allowed.
+
+**6.2 Exports workspace** (`/dashboard/exports`, Founder only)
+
+- Month selector (`YYYY-MM`) and frozen-summary status (`month_summaries`).
+- **Bekukan / Siapkan ringkasan bulan** (for closed past months not yet in `month_summaries`): computes and inserts the immutable `month_summaries` row for month `M`.
+- **Unduh PDF bulanan** (`laporan-keuangan-YYYY-MM.pdf`, generated server-side with `pdf-lib`) & **Unduh Excel bulanan** (`laporan-keuangan-YYYY-MM.xlsx`, generated server-side with `exceljs`).
+- **Fixed PDF layout:** Crygle Academy header from `app_settings`, period label, summary KPIs (`billed`, `unpaid`, `received`, `mentor_honor`, `expenses_total`, `net_cash`, `opening_cash`, `closing_cash`), category breakdown, and active expenses list for month `M`.
+- **Fixed Excel layout:** 4 sheets: `Ringkasan`, `Pembayaran` (non-void payments with `paid_on` in `M`), `Pengeluaran` (active expenses with `spent_on` in `M`), and `Tagihan` (bills for `billing_month = M`).
+- Generated files are stored in the private Supabase Storage bucket `reports` (`monthly/YYYY-MM/laporan-keuangan-YYYY-MM.{pdf,xlsx}`) and served only to the Founder.
+
+### Rules
+
+- **Month lock (`is_month_locked`):** A month earlier than the current month (`Asia/Jakarta`) is locked unless there is an open `month_reopenings` row (`closed_again_at IS NULL`). When month `M` is locked, the database refuses:
+  1. Recording a payment with `paid_on` in `M`.
+  2. Voiding a payment with `paid_on` in `M`.
+  3. Editing a bill amount (`change_bill_amount`) for `billing_month = M`.
+  4. Creating an expense with `spent_on` in `M`.
+  5. Editing an expense where old `spent_on` or new `spent_on` is in `M`.
+  6. Cancelling or restoring an expense with `spent_on` in `M`.
+- **Insert-only history:** `expense_history` blocks `UPDATE` and `DELETE` via trigger.
+- **Frozen `month_summaries`:** Once created for a closed month, numeric summary columns never change. All-time summary is always computed on demand and never stored.
+- **Role isolation:** Founder only for all Finance, Month Reopen, and Export tables, storage bucket `reports`, routes, and actions. Admin and Mentor are refused on the server and by RLS.
+- **Audit:** Write `audit_log` rows in the same transaction for `expense.create`, `expense.update`, `expense.cancel`, `expense.restore`, `expense_category.create`, `month.reopen`, `month.close`, `month_summary.freeze`, `export.pdf`, and `export.xlsx`.
+
+### Done when
+
+- **FIN-1** Founder can view expenses, add custom categories (refusing case-insensitive duplicates, blocking deletes), and record new expenses with whole-rupiah validation.
+- **FIN-2** Founder can edit active expenses with a written reason (`expense_history` `edit` snapshot) and cannot edit cancelled expenses.
+- **FIN-3** Founder can cancel an active expense and restore a cancelled expense with a written reason (`expense_history` `cancel`/`restore`); cancelled expenses stay visible and are excluded from totals.
+- **FIN-4** `expense_history` is insert-only (trigger blocks `UPDATE` and `DELETE`).
+- **FIN-5** Monthly summary accurately computes `billed`, `unpaid`, `received` (by `paid_on`, excluding voided), `expenses_total`, `mentor_honor`, `net_cash`, `opening_cash`, and `closing_cash`.
+- **FIN-6** All-time summary calculates live on demand across all recorded months without storing a row.
+- **FIN-7** Month lock blocks expense create/edit/cancel/restore in closed months (in addition to payment/bill actions from Task 5B) until Founder reopens with a reason; closing again re-locks the month.
+- **FIN-8** Only the Founder can access `/dashboard/finance`, expenses, `month_reopenings`, and `month_summaries`; Admin and Mentor are refused on the server and by RLS.
+- **EXP-1** Founder can freeze a closed month into `month_summaries` (once per month, numeric values immutable after creation).
+- **EXP-2** Server-side `pdf-lib` export generates fixed-layout `laporan-keuangan-YYYY-MM.pdf` matching `month_summaries` / monthly summary numbers.
+- **EXP-3** Server-side `exceljs` export generates fixed-layout `laporan-keuangan-YYYY-MM.xlsx` with `Ringkasan`, `Pembayaran`, `Pengeluaran`, and `Tagihan` sheets.
+- **EXP-4** Exports are stored in the private `reports` bucket (Founder-only access) and Admin/Mentor are refused on `/dashboard/exports` and export routes.
+- **EXP-5** Every finance, month reopen/close, freeze, and export action writes an `audit_log` row, and `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm db:test`, and `pnpm build` pass.
 
 ## 7. Access, users and audit
 

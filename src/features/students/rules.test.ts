@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canTransitionEnrollmentStatus,
+  countNeedsReviewEnrollments,
   formatEnrollmentDuration,
   getAllowedNextStatuses,
   hasDuplicateNameInClassGroup,
@@ -400,6 +401,15 @@ describe("students business rules", () => {
           classGroupId: null,
         })
       ).toBe(false);
+
+      expect(
+        countNeedsReviewEnrollments([
+          { status: "active", monthlyFee: 0, classGroupId: GROUP_A },
+          { status: "active", monthlyFee: 350000, classGroupId: null },
+          { status: "active", monthlyFee: 350000, classGroupId: GROUP_A },
+          { status: "graduated", monthlyFee: 0, classGroupId: null },
+        ])
+      ).toBe(2);
 
       const badFix = validateNeedsReviewFixInput({
         enrollmentId: "60000000-0000-4000-8000-000000000008",

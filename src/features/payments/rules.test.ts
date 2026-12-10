@@ -5,6 +5,7 @@ import {
   buildInvoiceNumber,
   buildReminderMessage,
   buildWhatsappUrl,
+  checkOpeningBillsReconciliation,
   defaultDueDateForMonth,
   deriveBillStatus,
   isEnrollmentEligibleForMonthlyBill,
@@ -114,6 +115,22 @@ describe("payments & billing business rules", () => {
     expect(deriveBillStatus(400000, 0)).toBe("unpaid");
     expect(deriveBillStatus(400000, 150000)).toBe("partial");
     expect(deriveBillStatus(400000, 400000)).toBe("paid");
+  });
+
+  it("T11 checks opening bills reconciliation against expected cutover unpaid total", () => {
+    const matched = checkOpeningBillsReconciliation(
+      [{ amount: 5_000_000 }, { amount: 10_450_000 }],
+      15_450_000
+    );
+    expect(matched.isMatched).toBe(true);
+    expect(matched.difference).toBe(0);
+
+    const mismatched = checkOpeningBillsReconciliation(
+      [{ amount: 5_000_000 }],
+      15_450_000
+    );
+    expect(mismatched.isMatched).toBe(false);
+    expect(mismatched.difference).toBe(-10_450_000);
   });
 
   it("PAY-5 / PAY-6 / PAY-10 validates payment amount, overpayment, and Asia/Jakarta month lock", () => {

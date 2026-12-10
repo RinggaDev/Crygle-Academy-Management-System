@@ -514,6 +514,27 @@ export function validateOpeningBillInput(raw: {
   };
 }
 
+export function checkOpeningBillsReconciliation(
+  openingBills: readonly { amount: number }[],
+  expectedTotal: number
+): {
+  count: number;
+  total: number;
+  expectedTotal: number;
+  difference: number;
+  isMatched: boolean;
+} {
+  const total = openingBills.reduce((sum, b) => sum + b.amount, 0);
+  const difference = total - expectedTotal;
+  return {
+    count: openingBills.length,
+    total,
+    expectedTotal,
+    difference,
+    isMatched: difference === 0,
+  };
+}
+
 // =========================================================================
 // Indonesian Labels, Terbilang, Invoice Eligibility & WhatsApp (PAY-12, PAY-13, T5-4, T5-5)
 // =========================================================================

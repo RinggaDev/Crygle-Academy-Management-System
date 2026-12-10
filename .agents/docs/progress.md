@@ -4,10 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 10 (Audit & security review + `/dashboard/audit` viewer) complete (`T10-1..T10-7`). Ready for final PM review and production handoff.
+Phase: Task 11 (Cutover preparation, staging plan, compare-month & restore runbooks) complete (`T11-1..T11-5`). Waiting for PM approval before final handoff.
 
 ## Done
 
+- [x] Task 11: Cutover preparation (`docs/runbook-cutover.md`, `docs/runbook-compare-month.md`, `docs/staging-plan.md`, `docs/runbook-restore.md`, `checkOpeningBillsReconciliation`, `countNeedsReviewEnrollments` + unit tests) — T11-1..T11-5 pass
 - [x] Task 10: Security & audit review (`/dashboard/audit` read-only paginated viewer for Founder/Admin, `11_security_and_audit_matrix.test.sql` audit coverage + full RLS matrix across Founder/Admin/Mentor/Disabled/Anon, `security-role-matrix.test.ts` server actions + API routes + secret boundary checks, dependency & Git history audit) — T10-1..T10-7 pass
 - [x] Task 9: Schedule PDF (`/api/schedule/pdf` + `pdf-lib` + `pdf.test.ts` + `Unduh PDF jadwal` button), `loading.tsx`/`error.tsx` coverage across all dashboard routes (`dashboard`, `admissions`, `users`, `students`, `payments`, `schedule`, `my-classes`, `journals`, `teaching`, `finance`, `exports`), side-by-side prototype comparison & mobile width audit — T9-1..T9-5 pass
 - [x] Task 8B: Finance & exports (`20261209000001_finance_and_exports.sql` `expense_categories`, `expenses`, `expense_history`, `month_summaries`, private `reports` bucket, Founder-only RLS, month lock, atomic RPCs, pure rules, `pdf-lib` & `exceljs` & recap CSV exports, `/dashboard/finance`, `/dashboard/exports`) — FIN-1..FIN-8, EXP-1..EXP-5, T8-1..T8-6 pass
@@ -57,6 +58,7 @@ Phase: Task 10 (Audit & security review + `/dashboard/audit` viewer) complete (`
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-10 | Task 11 complete: wrote `docs/runbook-cutover.md`, `docs/runbook-compare-month.md`, `docs/staging-plan.md`, `docs/runbook-restore.md`; added `checkOpeningBillsReconciliation` and `countNeedsReviewEnrollments` with tests; verified `lint`, `typecheck`, `test`, and `build` |
 | 2026-12-09 | Task 10 complete: added `/dashboard/audit` read-only viewer (`navigation.ts`, `audit/queries.ts`, `audit-log-viewer.tsx`), `11_security_and_audit_matrix.test.sql` (`T10-1`, `T10-2`), `security-role-matrix.test.ts` (`T10-3`, `T10-4`), audited secrets/logs/dependencies (`pnpm audit`); verified `lint`, `typecheck`, `test`, `db:test`, and `build` |
 | 2026-12-09 | Task 9 complete: added Schedule PDF (`src/features/schedule/pdf.ts`, `/api/schedule/pdf`, `pdf.test.ts`, `Unduh PDF jadwal` button), added `loading.tsx`/`error.tsx` to `dashboard`, `admissions`, and `users` so every route has all 4 states, audited mobile (`375px`) & accessibility & prototype parity; verified `lint`, `typecheck`, `test`, `db:test`, and `build` |
 | 2026-12-09 | Task 8B complete: built `20261209000001_finance_and_exports.sql` (`expense_categories`, `expenses`, `expense_history`, `month_summaries`, private `reports` bucket, Founder-only RLS, month lock, atomic RPCs), `10_finance_and_exports.test.sql` (20 pgTAP tests), pure rules + export tests (`rules.test.ts`, `exports.test.ts`), `/dashboard/finance`, `/dashboard/exports`, `/api/exports/[month]/{pdf,xlsx,attendance}`; verified `lint`, `typecheck`, `test`, `db:test`, and `build` |

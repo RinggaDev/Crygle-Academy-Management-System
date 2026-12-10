@@ -89,6 +89,16 @@ export function isEnrollmentNeedingReview(input: {
   );
 }
 
+export function countNeedsReviewEnrollments(
+  rows: readonly {
+    status: EnrollmentStatus;
+    monthlyFee: number;
+    classGroupId: string | null;
+  }[]
+): number {
+  return rows.filter((row) => isEnrollmentNeedingReview(row)).length;
+}
+
 export function hasEnrollmentParticipated(
   historyToStatuses: readonly EnrollmentStatus[],
   currentStatus?: EnrollmentStatus

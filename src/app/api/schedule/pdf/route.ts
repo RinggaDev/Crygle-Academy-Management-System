@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AuthorizationError, requireAuth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatMonthLabelId } from "@/lib/dates";
 import { getScheduleWorkspace } from "@/features/schedule/queries";
 import {
   generateSchedulePdfBytes,
@@ -9,28 +10,6 @@ import {
 } from "@/features/schedule/pdf";
 
 export const dynamic = "force-dynamic";
-
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatMonthLabel(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES[idx]} ${y}`;
-}
 
 export async function GET(request: Request) {
   try {
@@ -108,7 +87,7 @@ export async function GET(request: Request) {
 
     const bytes = await generateSchedulePdfBytes({
       month: workspace.selectedMonth,
-      periodLabel: formatMonthLabel(workspace.selectedMonth),
+      periodLabel: formatMonthLabelId(workspace.selectedMonth),
       selectionLabel: selectedGroupName,
       companyName: settingsRes.data?.course_name ?? "Crygle Academy",
       companyAddress: settingsRes.data?.address ?? "",

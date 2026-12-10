@@ -1,30 +1,10 @@
 "use client";
 
 import { X } from "lucide-react";
+import { formatDateId } from "@/lib/dates";
 import { ATTENDANCE_LABELS, JOURNAL_STATE_LABELS } from "../constants";
 import type { TeachingJournalEntry } from "../queries";
 import { buildJournalBroadcastMessage } from "../rules";
-
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatDateId(ymd: string): string {
-  const dt = new Date(`${ymd}T12:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return ymd;
-  return `${dt.getUTCDate()} ${MONTH_NAMES[dt.getUTCMonth()] ?? ""} ${dt.getUTCFullYear()}`;
-}
 
 export function JournalDetailModal({
   journal,
@@ -54,7 +34,7 @@ export function JournalDetailModal({
               {journal.classGroupName}
             </h2>
             <p className="mt-0.5 text-xs text-[#727886]">
-              {formatDateId(journal.sessionDate)} · {journal.startTime}–
+              {formatDateId(journal.sessionDate, "long")} · {journal.startTime}–
               {journal.endTime} WIB · {journal.mentorName}
             </p>
           </div>

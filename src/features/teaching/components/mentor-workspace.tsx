@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { formatDateId, formatMonthLabelId } from "@/lib/dates";
 import { saveSessionJournalAction, type TeachingActionResult } from "../actions";
 import {
   ATTENDANCE_LABELS,
@@ -36,21 +37,6 @@ import { AttendanceRecapTable } from "./recap-table";
 
 const emptyActionState: TeachingActionResult = { ok: false, error: null };
 
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
 const STATUS_LABELS: Record<MentorStudentDirectoryRow["status"], string> = {
   active: "Aktif",
   pending: "Menunggu",
@@ -58,19 +44,6 @@ const STATUS_LABELS: Record<MentorStudentDirectoryRow["status"], string> = {
   rejected: "Reject",
   stopped: "Nonaktif",
 };
-
-function formatMonthLabel(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES[idx]} ${y}`;
-}
-
-function formatDateId(ymd: string): string {
-  const dt = new Date(`${ymd}T12:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return ymd;
-  return `${dt.getUTCDate()} ${(MONTH_NAMES[dt.getUTCMonth()] ?? "").slice(0, 3)} ${dt.getUTCFullYear()}`;
-}
 
 export type MentorWorkspaceTab =
   | "overview"
@@ -232,7 +205,7 @@ export function MentorWorkspace({
             Halo, {workspace.mentorName.split(" ")[0]}.
           </h1>
           <p className="mt-0.5 text-xs text-[#727886]">
-            {formatMonthLabel(workspace.selectedMonth)} · Seluruh waktu dalam WIB
+            {formatMonthLabelId(workspace.selectedMonth)} · Seluruh waktu dalam WIB
           </p>
         </div>
 
@@ -340,7 +313,7 @@ export function MentorWorkspace({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Kelas ditugaskan", workspace.groups.length, "Dikelola Founder/Admin"],
-              ["Jurnal terkirim", submittedJournals.length, formatMonthLabel(workspace.selectedMonth)],
+              ["Jurnal terkirim", submittedJournals.length, formatMonthLabelId(workspace.selectedMonth)],
               ["Belum terkirim", dueSessions.length, "Jadwal sampai hari ini"],
               ["Perlu perhatian", concernCount, "Siswa dari kehadiran tercatat"],
             ].map(([label, val, sub]) => (
@@ -531,7 +504,7 @@ export function MentorWorkspace({
                       {st.courseStartedOn
                         ? formatDateId(st.courseStartedOn)
                         : st.startMonth
-                          ? formatMonthLabel(st.startMonth.slice(0, 7))
+                          ? formatMonthLabelId(st.startMonth.slice(0, 7))
                           : "Belum dicatat"}
                     </td>
                     <td className="px-4 py-3">
@@ -777,7 +750,7 @@ export function MentorWorkspace({
                   {selectedStudent.courseStartedOn
                     ? formatDateId(selectedStudent.courseStartedOn)
                     : selectedStudent.startMonth
-                      ? formatMonthLabel(selectedStudent.startMonth.slice(0, 7))
+                      ? formatMonthLabelId(selectedStudent.startMonth.slice(0, 7))
                       : "Belum dicatat"}
                 </dd>
               </div>

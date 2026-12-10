@@ -12,33 +12,12 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { formatMonthLabelId } from "@/lib/dates";
 import { freezeMonthSummaryAction, type FinanceActionResult } from "../actions";
 import type { ExportsWorkspaceData } from "../queries";
 import { formatRupiah } from "../rules";
 
 const emptyActionState: FinanceActionResult = { ok: false, error: null };
-
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatMonthLabel(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES[idx]} ${y}`;
-}
 
 export function ExportsWorkspace({
   workspace,
@@ -115,7 +94,7 @@ export function ExportsWorkspace({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef1f6] pb-4">
           <div>
             <h2 className="text-sm font-semibold text-[#20232c]">
-              Ringkasan {formatMonthLabel(workspace.selectedMonth)}
+              Ringkasan {formatMonthLabelId(workspace.selectedMonth)}
             </h2>
             <p className="mt-0.5 text-xs text-[#727886]">
               {workspace.frozenSummary

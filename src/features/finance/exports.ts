@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { sanitizePdfText } from "@/lib/pdf";
 import type { AttendanceRecapRow } from "@/features/teaching/rules";
 import { formatRupiah, type MonthlySummaryNumbers } from "./rules";
 
@@ -36,18 +37,6 @@ export interface MonthlyExportPayload {
     balance: number;
     status: string;
   }[];
-}
-
-function sanitizePdfText(value: string): string {
-  return String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[—–]/g, "-")
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[^\x20-\x7E]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export async function buildMonthlyReportPdfBytes(

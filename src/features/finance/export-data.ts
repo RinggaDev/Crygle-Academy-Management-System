@@ -1,29 +1,8 @@
+import { formatMonthLabelId } from "@/lib/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { BILL_STATUS_LABELS, type BillStatus } from "@/features/payments/constants";
 import type { MonthlyExportPayload } from "./exports";
 import { computeMonthlySummary } from "./rules";
-
-const MONTH_NAMES_ID = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatPeriodLabelId(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES_ID[idx]} ${y}`;
-}
 
 function nextMonthStart(ym: string): string {
   const year = Number(ym.slice(0, 4));
@@ -231,7 +210,7 @@ export async function loadMonthlyExportPayload(
 
   return {
     month,
-    periodLabel: formatPeriodLabelId(month),
+    periodLabel: formatMonthLabelId(month),
     companyName: settingsRes.data?.course_name ?? "Crygle Academy",
     companyAddress: settingsRes.data?.address ?? "",
     founderName: settingsRes.data?.founder_name ?? "Founder",

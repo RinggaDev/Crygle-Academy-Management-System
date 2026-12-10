@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatMonthLabelId } from "@/lib/dates";
 import {
   AlertCircle,
   CalendarDays,
@@ -39,37 +40,18 @@ import type {
 
 const emptyActionState: ScheduleActionResult = { ok: false, error: null };
 
-const MONTH_NAMES_ID = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-const SHORT_DAY_NAMES_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-
-function formatMonthLabel(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES_ID[idx]} ${y}`;
-}
-
 function formatSessionDateLabel(ymd: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
   const dt = new Date(`${ymd}T12:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return ymd;
-  const dayName = SHORT_DAY_NAMES_ID[dt.getUTCDay()] ?? "";
-  const day = String(dt.getUTCDate()).padStart(2, "0");
-  const month = MONTH_NAMES_ID[dt.getUTCMonth()] ?? "";
-  return `${dayName}, ${day} ${month.slice(0, 3)} ${dt.getUTCFullYear()}`;
+  return Number.isNaN(dt.getTime())
+    ? ymd
+    : new Intl.DateTimeFormat("id-ID", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(dt);
 }
 
 function getMonthGridDays(ym: string): {
@@ -256,7 +238,7 @@ export function ScheduleWorkspace({
             {workspace.canManage ? "Jadwal kelas" : "Jadwal mengajar saya"}
           </h1>
           <p className="mt-0.5 text-xs text-[#727886]">
-            Periode {formatMonthLabel(workspace.selectedMonth)} · Waktu Indonesia Barat (WIB)
+            Periode {formatMonthLabelId(workspace.selectedMonth)} · Waktu Indonesia Barat (WIB)
           </p>
         </div>
 
@@ -487,7 +469,7 @@ export function ScheduleWorkspace({
         <section className="overflow-hidden rounded-xl border border-[#e9ebf0] bg-white">
           <div className="flex items-center justify-between border-b border-[#e9ebf0] px-5 py-3.5">
             <h2 className="text-sm font-semibold text-[#20232c]">
-              {formatMonthLabel(workspace.selectedMonth)}
+              {formatMonthLabelId(workspace.selectedMonth)}
             </h2>
             <span className="text-[11px] text-[#727886]">
               Waktu Indonesia Barat (WIB)
@@ -599,7 +581,7 @@ export function ScheduleWorkspace({
         <section className="overflow-hidden rounded-xl border border-[#e9ebf0] bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e9ebf0] px-5 py-3.5">
             <h2 className="text-sm font-semibold text-[#20232c]">
-              Minggu {safeWeekIndex + 1} · {formatMonthLabel(workspace.selectedMonth)}
+              Minggu {safeWeekIndex + 1} · {formatMonthLabelId(workspace.selectedMonth)}
             </h2>
             <div className="flex items-center gap-1.5">
               <button

@@ -14,6 +14,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { formatDateId, formatMonthLabelId } from "@/lib/dates";
 import {
   cancelExpenseAction,
   closeReopenedMonthAction,
@@ -34,34 +35,6 @@ import type { ExpenseRow, FinanceWorkspaceData } from "../queries";
 import { formatRupiah } from "../rules";
 
 const emptyActionState: FinanceActionResult = { ok: false, error: null };
-
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatMonthLabel(ym: string): string {
-  const [y, m] = ym.split("-");
-  const idx = Number(m) - 1;
-  if (!y || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
-  return `${MONTH_NAMES[idx]} ${y}`;
-}
-
-function formatDateId(ymd: string): string {
-  const dt = new Date(`${ymd}T12:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return ymd;
-  return `${dt.getUTCDate()} ${(MONTH_NAMES[dt.getUTCMonth()] ?? "").slice(0, 3)} ${dt.getUTCFullYear()}`;
-}
 
 type ModalState =
   | null
@@ -270,10 +243,10 @@ export function FinanceWorkspace({
               <LockOpen className="h-3.5 w-3.5" />
             )}
             {workspace.isMonthLocked
-              ? `Bulan ${formatMonthLabel(workspace.selectedMonth)} terkunci`
+              ? `Bulan ${formatMonthLabelId(workspace.selectedMonth)} terkunci`
               : workspace.hasOpenReopening
-                ? `Bulan ${formatMonthLabel(workspace.selectedMonth)} dibuka kembali`
-                : `Bulan ${formatMonthLabel(workspace.selectedMonth)} terbuka`}
+                ? `Bulan ${formatMonthLabelId(workspace.selectedMonth)} dibuka kembali`
+                : `Bulan ${formatMonthLabelId(workspace.selectedMonth)} terbuka`}
           </span>
           {workspace.frozenSummary && (
             <span className="rounded-md bg-[#eef4fb] px-2.5 py-1 text-[11px] font-medium text-[#235F9C]">
@@ -319,7 +292,7 @@ export function FinanceWorkspace({
             value: formatRupiah(summary.received),
             note: allTime
               ? "Seluruh transaksi non-void"
-              : formatMonthLabel(workspace.selectedMonth),
+              : formatMonthLabelId(workspace.selectedMonth),
             Icon: Wallet,
           },
           {
@@ -415,7 +388,7 @@ export function FinanceWorkspace({
 
         <section className="rounded-xl border border-[#e9ebf0] bg-white p-5">
           <h2 className="text-sm font-semibold text-[#20232c]">
-            Ringkasan perhitungan ({allTime ? "Keseluruhan" : formatMonthLabel(workspace.selectedMonth)})
+            Ringkasan perhitungan ({allTime ? "Keseluruhan" : formatMonthLabelId(workspace.selectedMonth)})
           </h2>
           <dl className="mt-4 divide-y divide-[#eef1f6] text-xs">
             {[
@@ -926,7 +899,7 @@ export function FinanceWorkspace({
           >
             <div className="flex items-start justify-between border-b border-[#eef1f6] pb-3">
               <h2 className="text-lg font-semibold text-[#20232c]">
-                Buka kembali bulan {formatMonthLabel(workspace.selectedMonth)}
+                Buka kembali bulan {formatMonthLabelId(workspace.selectedMonth)}
               </h2>
               <button type="button" onClick={() => setModal(null)}>
                 <X className="h-5 w-5 text-[#727886]" />

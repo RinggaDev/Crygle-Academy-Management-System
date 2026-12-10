@@ -1,17 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { sanitizePdfText } from "@/lib/pdf";
 import type { InvoiceModel } from "./rules";
-
-function sanitizePdfText(value: string): string {
-  return String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[—–]/g, "-")
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[^\x20-\x7E]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function wrapText(
   text: string,

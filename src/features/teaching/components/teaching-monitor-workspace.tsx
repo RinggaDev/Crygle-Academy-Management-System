@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, ClipboardList, Users } from "lucide-react";
+import { formatDateId } from "@/lib/dates";
 import { JOURNAL_STATE_LABELS } from "../constants";
 import type {
   TeachingJournalEntry,
@@ -10,27 +11,6 @@ import type {
 } from "../queries";
 import { JournalDetailModal } from "./journal-detail-modal";
 import { AttendanceRecapTable } from "./recap-table";
-
-const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
-  "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
-  "September",
-  "Oktober",
-  "November",
-  "Desember",
-];
-
-function formatDateId(ymd: string): string {
-  const dt = new Date(`${ymd}T12:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return ymd;
-  return `${dt.getUTCDate()} ${(MONTH_NAMES[dt.getUTCMonth()] ?? "").slice(0, 3)} ${dt.getUTCFullYear()}`;
-}
 
 export function TeachingMonitorWorkspace({
   workspace,

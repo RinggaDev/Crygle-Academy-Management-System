@@ -15,10 +15,13 @@ private-data/
 reference/
 *.xlsx
 *.xls
+*.zip
 
 # local tools
 supabase/.temp/
 .DS_Store
+Thumbs.db
+desktop.ini
 
 # next.js
 /build
@@ -32,3 +35,5 @@ next-env.d.ts
 reference
 !.agents/
 !.agents/**
+.agents/artifact
+.agents/*.zip

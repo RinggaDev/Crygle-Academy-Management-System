@@ -4,9 +4,11 @@ The agent updates this file at the end of every task. Keep it short and current.
 
 ## Status
 
-Phase: Task 13 (UI Audit Fixes and Dashboard Overhaul + Final Fix Round) complete (`T13-1..T13-11`). Waiting for PM approval.
+Phase: Task 14 (Repository Health & Security Audit) complete (`T14-1..T14-5`). Waiting for PM approval.
 
 ## Done
+
+- [x] Task 14: Repository Health & Security Audit (`.gitignore` updated with `*.zip`, `Thumbs.db`, `desktop.ini`; removed 3 tracked `.zip` files and `.agents/artifact/` from Git index; verified zero secrets in current tree & history, zero real client data, `.agents/` & `docs/` tracked, `pnpm install --frozen-lockfile` clean, `lint`, `typecheck`, `test` (94), `db:test` (230), `build` pass) — T14-1..T14-5 pass
 
 - [x] Task 13: UI Audit Fixes & Dashboard Overhaul (shadcn `select`/`calendar`/`popover`/`checkbox` + `MonthPicker`/`DatePicker`/`SelectField` replacing all native controls across all forms, `wa.me` Course Technical Overview button on approved registrations in `/dashboard/admissions`, Founder-only `/dashboard/settings` with Programs `is_active` toggle + `app_settings` editor + audit rows, `/dashboard` Ringkasan overhaul with 4 cards for Founder / 3 for Admin / simple welcome for Mentor + pure SVG donut + Perlu perhatian + follow-up table with `Catat bayar` / `Ubah nominal`) — T13-1..T13-6 pass
 - [x] Task 11: Cutover preparation (`docs/runbook-cutover.md`, `docs/runbook-compare-month.md`, `docs/staging-plan.md`, `docs/runbook-restore.md`, `checkOpeningBillsReconciliation`, `countNeedsReviewEnrollments` + unit tests) — T11-1..T11-5 pass
@@ -59,6 +61,7 @@ Phase: Task 13 (UI Audit Fixes and Dashboard Overhaul + Final Fix Round) complet
 
 | Date | What was done |
 | --- | --- |
+| 2026-12-11 | Task 14 complete: updated `.gitignore` (`*.zip`, `Thumbs.db`, `desktop.ini`), untracked 3 `.zip` files and `.agents/artifact/` from Git index (`git rm --cached`), verified zero secrets in current tree and Git history (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `REGISTRATION_IP_SALT`, `sb_secret_`, `sb_publishable_`), verified zero real client data in code or `supabase/seed.sql`, verified `.agents/` & `docs/` tracked and `package.json` dependencies clean (`pnpm install --frozen-lockfile`); verified `lint`, `typecheck`, `test` (94), `db:test` (230), and `build` |
 | 2026-12-10 | Task 13 fix round complete: added shadcn `:root` + `@theme inline` CSS variables to `src/app/globals.css` (fixing transparent `bg-popover`/`bg-background`/`border-input`/`bg-primary` on Calendar, MonthPicker, Select, and Checkbox); fixed `DatePicker`/`MonthPicker` dialog footer overlap via `@base-ui/react` `Popover` (`positionMethod="fixed"`, `z-[100]`, viewport `collisionBoundary`, dialog-aware `top`/`bottom` flip, `Hari ini`/`Hapus`/`Bulan ini` actions); updated Ringkasan banner to prototype gradient + tilted `Jadwal terorganisir` & `Semua terhubung` cards + orbits + sparkles + white CTA; self-hosted `InterVariable.woff2` via `next/font/local`; simplified `Data siswa` student cell to Name + School only; verified `lint`, `typecheck`, `test`, and `build` |
 | 2026-12-10 | Task 13 complete: added shadcn `select`, `popover`, `checkbox`, and pure-React `calendar` + `pickers.tsx` (`DatePicker`, `MonthPicker`, `SelectField`) with zero new npm packages; replaced all native `<select>`, `type="month"`, `type="date"`, and `type="checkbox"` controls across all forms; added approved-only `wa.me` Course Technical Overview button in `/dashboard/admissions`; built Founder-only `/dashboard/settings` (`programs` `is_active` toggle + `app_settings` editor + `write_audit`); overhauled `/dashboard` Ringkasan (4 cards Founder / 3 Admin / welcome Mentor, pure SVG donut, attention list, follow-up table with `Catat bayar` & `Ubah nominal`); verified `lint`, `typecheck`, `test` (94), `db:test` (230), and `build` |
 | 2026-12-10 | Task 11 complete: wrote `docs/runbook-cutover.md`, `docs/runbook-compare-month.md`, `docs/staging-plan.md`, `docs/runbook-restore.md`; added `checkOpeningBillsReconciliation` and `countNeedsReviewEnrollments` with tests; verified `lint`, `typecheck`, `test`, and `build` |

@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { SelectField } from "@/components/ui/pickers";
 import { ROLE_LABELS } from "@/lib/permissions";
 import {
   createUserAction,
@@ -305,15 +306,17 @@ export function UserManagement({
                 <label className="mb-1.5 block text-xs font-medium text-[#626877]">
                   Peran
                 </label>
-                <select
+                <SelectField
                   name="role"
                   defaultValue="mentor"
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs outline-none focus:border-[#235F9C]"
-                >
-                  <option value="mentor">Mentor</option>
-                  <option value="admin">Admin</option>
-                  <option value="founder">Founder</option>
-                </select>
+                  ariaLabel="Peran pengguna baru"
+                  options={[
+                    { value: "mentor", label: "Mentor" },
+                    { value: "admin", label: "Admin" },
+                    { value: "founder", label: "Founder" },
+                  ]}
+                  className="text-xs"
+                />
               </div>
 
               <div className="flex justify-end gap-2 border-t border-[#e9ebf0] pt-4">
@@ -403,15 +406,17 @@ export function UserManagement({
                 <label className="mb-1.5 block text-xs font-medium text-[#626877]">
                   Peran
                 </label>
-                <select
+                <SelectField
                   name="role"
                   defaultValue={editingUser.role}
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs outline-none focus:border-[#235F9C]"
-                >
-                  <option value="mentor">Mentor</option>
-                  <option value="admin">Admin</option>
-                  <option value="founder">Founder</option>
-                </select>
+                  ariaLabel="Peran pengguna"
+                  options={[
+                    { value: "mentor", label: "Mentor" },
+                    { value: "admin", label: "Admin" },
+                    { value: "founder", label: "Founder" },
+                  ]}
+                  className="text-xs"
+                />
               </div>
 
               <div className="flex justify-end gap-2 border-t border-[#e9ebf0] pt-4">

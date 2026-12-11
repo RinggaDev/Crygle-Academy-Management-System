@@ -13,17 +13,23 @@ import {
   ExternalLink,
   GraduationCap,
   Mail,
+  MessageCircle,
   Plus,
   Search,
   Users,
   X,
 } from "lucide-react";
+import { MonthPicker, SelectField } from "@/components/ui/pickers";
 import {
   approveRegistrationAction,
   createClassGroupAction,
   rejectRegistrationAction,
   type AdmissionsActionResult,
 } from "../actions";
+import {
+  buildApprovedRegistrationWhatsappUrl,
+  isApprovedRegistrationReadyForWhatsapp,
+} from "../whatsapp";
 import {
   ENROLLMENT_STATUS_LABELS,
   INBOX_STATUS_FILTERS,
@@ -413,20 +419,18 @@ export function AdmissionsInbox({
             />
           </form>
 
-          <select
-            aria-label="Status pendaftaran"
+          <SelectField
+            ariaLabel="Status pendaftaran"
             value={currentStatusFilter}
-            onChange={(e) =>
-              navigateFilters({ status: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ status: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            {INBOX_STATUS_FILTERS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={INBOX_STATUS_FILTERS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+            className="w-48 text-xs"
+          />
 
           {(currentQuery || currentStatusFilter !== "all") && (
             <button
@@ -756,6 +760,32 @@ export function AdmissionsInbox({
                 Tutup
               </button>
 
+              {isApprovedRegistrationReadyForWhatsapp(detailRow) &&
+                detailRow.enrollment &&
+                (() => {
+                  const waUrl = buildApprovedRegistrationWhatsappUrl({
+                    guardianName: detailRow.guardianName,
+                    studentName: detailRow.studentName,
+                    phone: detailRow.phone,
+                    programName: detailRow.programName,
+                    classGroupName: detailRow.enrollment.classGroupName ?? "",
+                    monthlyFee: detailRow.enrollment.monthlyFee,
+                    startMonth: detailRow.enrollment.startMonth,
+                  });
+                  if (!waUrl) return null;
+                  return (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#239b79] px-4 py-2 text-xs font-medium text-white hover:bg-[#1c8164]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Kirim Overview Teknis (WA)
+                    </a>
+                  );
+                })()}
+
               {detailRow.status === "pending" && (
                 <>
                   <button
@@ -865,22 +895,22 @@ export function AdmissionsInbox({
                     + Tambah kelompok kelas
                   </button>
                 </div>
-                <select
+                <SelectField
                   id="approve-classGroupId"
                   name="classGroupId"
                   defaultValue=""
                   required
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2.5 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                >
-                  <option value="">Pilih kelompok kelas</option>
-                  {workspace.classGroups.map((cg) => (
-                    <option key={cg.id} value={cg.id}>
-                      {cg.name}
-                      {cg.programName ? ` · ${cg.programName}` : ""}
-                      {cg.mentorName ? ` · ${cg.mentorName}` : ""}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Pilih kelompok kelas"
+                  ariaLabel="Kelompok kelas"
+                  options={[
+                    { value: "", label: "Pilih kelompok kelas" },
+                    ...workspace.classGroups.map((cg) => ({
+                      value: cg.id,
+                      label: `${cg.name}${cg.programName ? ` · ${cg.programName}` : ""}${cg.mentorName ? ` · ${cg.mentorName}` : ""}`,
+                    })),
+                  ]}
+                  className="text-xs"
+                />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -914,13 +944,12 @@ export function AdmissionsInbox({
                   >
                     Bulan mulai <span className="text-[#b73943]">*</span>
                   </label>
-                  <input
+                  <MonthPicker
                     id="approve-startMonth"
                     name="startMonth"
-                    type="month"
                     defaultValue={approveRow.defaultStartMonth}
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2.5 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+                    ariaLabel="Bulan mulai"
                   />
                 </div>
               </div>
@@ -1104,20 +1133,22 @@ export function AdmissionsInbox({
                   >
                     Program <span className="text-[#b73943]">*</span>
                   </label>
-                  <select
+                  <SelectField
                     id="cg-programId"
                     name="programId"
                     defaultValue=""
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs outline-none focus:border-[#235F9C]"
-                  >
-                    <option value="">Pilih program</option>
-                    {workspace.programs.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Pilih program"
+                    ariaLabel="Program"
+                    options={[
+                      { value: "", label: "Pilih program" },
+                      ...workspace.programs.map((p) => ({
+                        value: p.id,
+                        label: p.name,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
                 </div>
 
                 <div>
@@ -1127,20 +1158,22 @@ export function AdmissionsInbox({
                   >
                     Mentor pengajar <span className="text-[#b73943]">*</span>
                   </label>
-                  <select
+                  <SelectField
                     id="cg-mentorId"
                     name="mentorId"
                     defaultValue=""
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs outline-none focus:border-[#235F9C]"
-                  >
-                    <option value="">Pilih mentor</option>
-                    {workspace.mentors.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.fullName} ({m.email})
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="Pilih mentor"
+                    ariaLabel="Mentor pengajar"
+                    options={[
+                      { value: "", label: "Pilih mentor" },
+                      ...workspace.mentors.map((m) => ({
+                        value: m.id,
+                        label: `${m.fullName} (${m.email})`,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
                 </div>
 
                 <div>

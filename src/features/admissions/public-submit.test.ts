@@ -181,6 +181,12 @@ describe("Public registration route & T3-2 standalone import tree", () => {
       "src/app/(public)/daftar/page.tsx",
       "src/app/(public)/daftar/registration-form.tsx",
       "src/app/(public)/layout.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/calendar.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/components/ui/pickers.tsx",
+      "src/components/ui/popover.tsx",
+      "src/components/ui/select.tsx",
       "src/features/admissions/constants.ts",
     ]);
 

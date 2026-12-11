@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { DatePicker, SelectField } from "@/components/ui/pickers";
 import type { AuditLogWorkspaceData } from "../queries";
 
 export function AuditLogViewer({
@@ -52,52 +53,45 @@ export function AuditLogViewer({
       {/* Filters */}
       <section className="rounded-xl border border-[#e9ebf0] bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-medium text-[#727886]">
               Jenis aksi
             </span>
-            <select
-              aria-label="Filter jenis aksi"
+            <SelectField
+              ariaLabel="Filter jenis aksi"
               value={currentFilters.action}
-              onChange={(e) => applyFilters({ action: e.target.value, page: 1 })}
-              className="w-full rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs"
-            >
-              <option value="">Semua aksi</option>
-              {workspace.actionOptions.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </label>
+              onValueChange={(value) => applyFilters({ action: value, page: 1 })}
+              options={[
+                { value: "", label: "Semua aksi" },
+                ...workspace.actionOptions.map((a) => ({ value: a, label: a })),
+              ]}
+              className="text-xs"
+            />
+          </div>
 
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-medium text-[#727886]">
               Dari tanggal (WIB)
             </span>
-            <input
-              type="date"
-              aria-label="Dari tanggal"
+            <DatePicker
+              ariaLabel="Dari tanggal"
               value={currentFilters.dateFrom}
-              onChange={(e) =>
-                applyFilters({ dateFrom: e.target.value, page: 1 })
-              }
-              className="w-full rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs"
+              onChange={(value) => applyFilters({ dateFrom: value, page: 1 })}
+              placeholder="Pilih tanggal"
             />
-          </label>
+          </div>
 
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-medium text-[#727886]">
               Sampai tanggal (WIB)
             </span>
-            <input
-              type="date"
-              aria-label="Sampai tanggal"
+            <DatePicker
+              ariaLabel="Sampai tanggal"
               value={currentFilters.dateTo}
-              onChange={(e) => applyFilters({ dateTo: e.target.value, page: 1 })}
-              className="w-full rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs"
+              onChange={(value) => applyFilters({ dateTo: value, page: 1 })}
+              placeholder="Pilih tanggal"
             />
-          </label>
+          </div>
         </div>
       </section>
 

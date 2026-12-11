@@ -14,6 +14,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { DatePicker, MonthPicker, SelectField } from "@/components/ui/pickers";
 import { formatDateId, formatMonthLabelId } from "@/lib/dates";
 import {
   cancelExpenseAction,
@@ -223,12 +224,11 @@ export function FinanceWorkspace({
       {/* Month Lock Banner */}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e9ebf0] bg-white px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="month"
-            aria-label="Periode keuangan"
+          <MonthPicker
+            ariaLabel="Periode keuangan"
             value={currentFilters.month}
-            onChange={(e) => applyFilters({ month: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
+            onChange={(value) => applyFilters({ month: value })}
+            className="w-44"
           />
           <span
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
@@ -424,31 +424,29 @@ export function FinanceWorkspace({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filter status pengeluaran"
+            <SelectField
+              ariaLabel="Filter status pengeluaran"
               value={currentFilters.status}
-              onChange={(e) => applyFilters({ status: e.target.value })}
-              className="rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs"
-            >
-              {EXPENSE_STATUS_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter kategori pengeluaran"
+              onValueChange={(value) => applyFilters({ status: value })}
+              options={EXPENSE_STATUS_FILTERS.map((f) => ({
+                value: f.value,
+                label: f.label,
+              }))}
+              className="w-40 text-xs"
+            />
+            <SelectField
+              ariaLabel="Filter kategori pengeluaran"
               value={currentFilters.categoryId}
-              onChange={(e) => applyFilters({ categoryId: e.target.value })}
-              className="rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs"
-            >
-              <option value="">Semua kategori</option>
-              {workspace.categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={(value) => applyFilters({ categoryId: value })}
+              options={[
+                { value: "", label: "Semua kategori" },
+                ...workspace.categories.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                })),
+              ]}
+              className="w-44 text-xs"
+            />
           </div>
         </div>
 
@@ -605,22 +603,21 @@ export function FinanceWorkspace({
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
                     Kategori
                   </span>
-                  <select
+                  <SelectField
                     name="categoryId"
                     required
+                    ariaLabel="Kategori pengeluaran"
                     defaultValue={
                       modal.editing?.categoryId ??
                       workspace.categories[0]?.id ??
                       ""
                     }
-                    className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs"
-                  >
-                    {workspace.categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={workspace.categories.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                    className="text-xs"
+                  />
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
@@ -638,23 +635,22 @@ export function FinanceWorkspace({
                   />
                 </label>
               </div>
-              <label className="block">
+              <div className="block">
                 <span className="mb-1 block text-xs font-medium text-[#304357]">
                   Tanggal pengeluaran
                 </span>
-                <input
+                <DatePicker
                   name="spentOn"
-                  type="date"
                   required
+                  ariaLabel="Tanggal pengeluaran"
                   defaultValue={
                     modal.editing?.spentOn ??
                     (workspace.selectedMonth === workspace.currentMonth
                       ? workspace.today
                       : `${workspace.selectedMonth}-01`)
                   }
-                  className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs"
                 />
-              </label>
+              </div>
               {modal.editing && (
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">

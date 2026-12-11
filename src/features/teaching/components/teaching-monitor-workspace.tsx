@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, ClipboardList, Users } from "lucide-react";
+import { MonthPicker, SelectField } from "@/components/ui/pickers";
 import { formatDateId } from "@/lib/dates";
 import { JOURNAL_STATE_LABELS } from "../constants";
 import type {
@@ -65,39 +66,38 @@ export function TeachingMonitorWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="month"
-            aria-label="Bulan pemantauan"
+          <MonthPicker
+            ariaLabel="Bulan pemantauan"
             value={currentFilters.month}
-            onChange={(e) => applyFilters({ month: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
+            onChange={(value) => applyFilters({ month: value })}
+            className="w-44"
           />
-          <select
-            aria-label="Filter mentor"
+          <SelectField
+            ariaLabel="Filter mentor"
             value={currentFilters.mentorId}
-            onChange={(e) => applyFilters({ mentorId: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
-          >
-            <option value="">Semua mentor</option>
-            {workspace.mentors.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.fullName}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter kelompok kelas"
+            onValueChange={(value) => applyFilters({ mentorId: value })}
+            options={[
+              { value: "", label: "Semua mentor" },
+              ...workspace.mentors.map((m) => ({
+                value: m.id,
+                label: m.fullName,
+              })),
+            ]}
+            className="w-44 text-xs"
+          />
+          <SelectField
+            ariaLabel="Filter kelompok kelas"
             value={currentFilters.classGroupId}
-            onChange={(e) => applyFilters({ classGroupId: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
-          >
-            <option value="">Semua kelas</option>
-            {workspace.groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={(value) => applyFilters({ classGroupId: value })}
+            options={[
+              { value: "", label: "Semua kelas" },
+              ...workspace.groups.map((g) => ({
+                value: g.id,
+                label: g.name,
+              })),
+            ]}
+            className="w-44 text-xs"
+          />
         </div>
       </div>
 

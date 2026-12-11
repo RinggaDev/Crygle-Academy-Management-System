@@ -63,6 +63,12 @@ import {
   reopenMonthAction,
 } from "@/features/finance/actions";
 import { listAuditLogsWorkspace } from "@/features/audit/queries";
+import {
+  createProgramAction,
+  toggleProgramActiveAction,
+  updateAppSettingsAction,
+} from "@/features/settings/actions";
+import { getSettingsWorkspace } from "@/features/settings/queries";
 import { GET as getInvoicePdf } from "@/app/api/invoices/[billId]/pdf/route";
 import { GET as getSchedulePdf } from "@/app/api/schedule/pdf/route";
 import { GET as getExportPdf } from "@/app/api/exports/[month]/pdf/route";
@@ -102,6 +108,10 @@ describe("Server role-by-action & secrets matrix (T10-3, T10-4)", () => {
     expect((await createExpenseCategoryAction({ ok: false, error: null }, fd)).ok).toBe(false);
     expect((await reopenMonthAction({ ok: false, error: null }, fd)).ok).toBe(false);
     expect((await freezeMonthSummaryAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    expect((await createProgramAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    expect((await toggleProgramActiveAction("00000000-0000-4000-8000-000000000001", false)).ok).toBe(false);
+    expect((await updateAppSettingsAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    await expect(getSettingsWorkspace()).rejects.toBeInstanceOf(AuthorizationError);
     await expect(listAuditLogsWorkspace({})).rejects.toBeInstanceOf(AuthorizationError);
 
     // Admin refused on voidPayment, finance, month reopen, exports, and mentor journal write
@@ -111,6 +121,10 @@ describe("Server role-by-action & secrets matrix (T10-3, T10-4)", () => {
     expect((await reopenMonthAction({ ok: false, error: null }, fd)).ok).toBe(false);
     expect((await freezeMonthSummaryAction({ ok: false, error: null }, fd)).ok).toBe(false);
     expect((await saveSessionJournalAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    expect((await createProgramAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    expect((await toggleProgramActiveAction("00000000-0000-4000-8000-000000000001", false)).ok).toBe(false);
+    expect((await updateAppSettingsAction({ ok: false, error: null }, fd)).ok).toBe(false);
+    await expect(getSettingsWorkspace()).rejects.toBeInstanceOf(AuthorizationError);
     // Admin CAN read audit logs
     await expect(listAuditLogsWorkspace({})).resolves.toMatchObject({ page: 1 });
 

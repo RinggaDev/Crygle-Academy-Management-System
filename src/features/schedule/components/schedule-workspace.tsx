@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatMonthLabelId } from "@/lib/dates";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker, MonthPicker, SelectField } from "@/components/ui/pickers";
 import {
   AlertCircle,
   CalendarDays,
@@ -380,59 +382,58 @@ export function ScheduleWorkspace({
         </div>
 
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-medium text-[#727886]">
               Bulan
             </span>
-            <input
-              type="month"
+            <MonthPicker
+              ariaLabel="Bulan jadwal"
               value={currentFilters.month}
-              onChange={(e) => {
+              onChange={(value) => {
                 setSelectedWeekIndex(0);
-                applyFilters({ month: e.target.value });
+                applyFilters({ month: value });
               }}
-              className="w-full rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs text-[#20232c] focus:border-[#235F9C] focus:outline-none"
             />
-          </label>
+          </div>
 
-          <label className="block">
+          <div className="block">
             <span className="mb-1 block text-[11px] font-medium text-[#727886]">
               Kelompok kelas
             </span>
-            <select
+            <SelectField
+              ariaLabel="Filter kelompok kelas"
               value={currentFilters.classGroupId}
-              onChange={(e) => applyFilters({ classGroupId: e.target.value })}
-              className="w-full rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs text-[#20232c] focus:border-[#235F9C] focus:outline-none"
-            >
-              <option value="">Semua kelas</option>
-              {workspace.classGroups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                  {g.mentorName ? ` · ${g.mentorName}` : ""}
-                  {!g.isActive ? " (Nonaktif)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+              onValueChange={(value) => applyFilters({ classGroupId: value })}
+              options={[
+                { value: "", label: "Semua kelas" },
+                ...workspace.classGroups.map((g) => ({
+                  value: g.id,
+                  label: `${g.name}${g.mentorName ? ` · ${g.mentorName}` : ""}${!g.isActive ? " (Nonaktif)" : ""}`,
+                })),
+              ]}
+              className="text-xs"
+            />
+          </div>
 
           {workspace.canManage && (
-            <label className="block">
+            <div className="block">
               <span className="mb-1 block text-[11px] font-medium text-[#727886]">
                 Mentor
               </span>
-              <select
+              <SelectField
+                ariaLabel="Filter mentor"
                 value={currentFilters.mentorId}
-                onChange={(e) => applyFilters({ mentorId: e.target.value })}
-                className="w-full rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs text-[#20232c] focus:border-[#235F9C] focus:outline-none"
-              >
-                <option value="">Semua mentor</option>
-                {workspace.mentors.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.fullName}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onValueChange={(value) => applyFilters({ mentorId: value })}
+                options={[
+                  { value: "", label: "Semua mentor" },
+                  ...workspace.mentors.map((m) => ({
+                    value: m.id,
+                    label: m.fullName,
+                  })),
+                ]}
+                className="text-xs"
+              />
+            </div>
           )}
 
           <form
@@ -858,41 +859,45 @@ export function ScheduleWorkspace({
                     />
                   </label>
 
-                  <label className="block">
+                  <div className="block">
                     <span className="mb-1 block text-xs font-medium text-[#304357]">
                       Program
                     </span>
-                    <select
+                    <SelectField
                       name="programId"
                       defaultValue={modal.editing?.programId ?? ""}
-                      className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                    >
-                      <option value="">Pilih program</option>
-                      {workspace.programs.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      placeholder="Pilih program"
+                      ariaLabel="Program"
+                      options={[
+                        { value: "", label: "Pilih program" },
+                        ...workspace.programs.map((p) => ({
+                          value: p.id,
+                          label: p.name,
+                        })),
+                      ]}
+                      className="text-xs"
+                    />
+                  </div>
 
-                  <label className="block">
+                  <div className="block">
                     <span className="mb-1 block text-xs font-medium text-[#304357]">
                       Mentor pengampu
                     </span>
-                    <select
+                    <SelectField
                       name="mentorId"
                       defaultValue={modal.editing?.mentorId ?? ""}
-                      className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                    >
-                      <option value="">Belum ditetapkan</option>
-                      {workspace.mentors.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.fullName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      placeholder="Belum ditetapkan"
+                      ariaLabel="Mentor pengampu"
+                      options={[
+                        { value: "", label: "Belum ditetapkan" },
+                        ...workspace.mentors.map((m) => ({
+                          value: m.id,
+                          label: m.fullName,
+                        })),
+                      ]}
+                      className="text-xs"
+                    />
+                  </div>
 
                   <label className="block">
                     <span className="mb-1 block text-xs font-medium text-[#304357]">
@@ -909,16 +914,7 @@ export function ScheduleWorkspace({
                 </div>
 
                 {modal.editing && (
-                  <label className="flex items-center gap-2 text-xs text-[#304357]">
-                    <input
-                      type="checkbox"
-                      name="isActive"
-                      value="true"
-                      defaultChecked={modal.editing.isActive}
-                      className="h-4 w-4 rounded border-[#dce2ec]"
-                    />
-                    Kelompok kelas aktif
-                  </label>
+                  <GroupActiveCheckbox defaultChecked={modal.editing.isActive} />
                 )}
 
                 <div className="flex items-center justify-end gap-2 border-t border-[#eef1f6] pt-4">
@@ -1049,44 +1045,43 @@ export function ScheduleWorkspace({
               </p>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">
+                <div className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
                     Kelompok kelas
                   </span>
-                  <select
+                  <SelectField
                     name="classGroupId"
                     required
                     value={genGroupId}
-                    onChange={(e) => {
-                      const nextId = e.target.value;
+                    onValueChange={(nextId) => {
                       setGenGroupId(nextId);
                       const grp = activeGroups.find((g) => g.id === nextId);
                       setGenMentorId(grp?.mentorId ?? "");
                     }}
-                    className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                  >
-                    <option value="">Pilih kelompok kelas</option>
-                    {activeGroups.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name}
-                        {g.mentorName ? ` · ${g.mentorName}` : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    placeholder="Pilih kelompok kelas"
+                    ariaLabel="Kelompok kelas"
+                    options={[
+                      { value: "", label: "Pilih kelompok kelas" },
+                      ...activeGroups.map((g) => ({
+                        value: g.id,
+                        label: `${g.name}${g.mentorName ? ` · ${g.mentorName}` : ""}`,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
+                </div>
 
-                <label className="block">
+                <div className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
                     Bulan
                   </span>
-                  <input
+                  <MonthPicker
                     name="month"
-                    type="month"
                     required
                     defaultValue={workspace.selectedMonth}
-                    className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
+                    ariaLabel="Bulan"
                   />
-                </label>
+                </div>
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
@@ -1114,38 +1109,42 @@ export function ScheduleWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <div className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
                     Mentor
                   </span>
-                  <select
+                  <SelectField
                     name="mentorId"
                     value={genMentorId}
-                    onChange={(e) => setGenMentorId(e.target.value)}
-                    className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                  >
-                    <option value="">Ikuti mentor kelompok / kosong</option>
-                    {workspace.mentors.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.fullName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onValueChange={setGenMentorId}
+                    placeholder="Ikuti mentor kelompok / kosong"
+                    ariaLabel="Mentor"
+                    options={[
+                      { value: "", label: "Ikuti mentor kelompok / kosong" },
+                      ...workspace.mentors.map((m) => ({
+                        value: m.id,
+                        label: m.fullName,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
+                </div>
 
-                <label className="block">
+                <div className="block">
                   <span className="mb-1 block text-xs font-medium text-[#304357]">
                     Mode
                   </span>
-                  <select
+                  <SelectField
                     name="mode"
                     defaultValue="offline"
-                    className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                  >
-                    <option value="offline">Offline</option>
-                    <option value="online">Online</option>
-                  </select>
-                </label>
+                    ariaLabel="Mode"
+                    options={[
+                      { value: "offline", label: "Offline" },
+                      { value: "online", label: "Online" },
+                    ]}
+                    className="text-xs"
+                  />
+                </div>
               </div>
 
               <label className="block">
@@ -1165,18 +1164,11 @@ export function ScheduleWorkspace({
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {WEEKDAY_OPTIONS.map((d) => (
-                    <label
+                    <WeekdayCheckbox
                       key={d.value}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dce2ec] px-2.5 py-1.5 text-xs text-[#304357] hover:bg-[#f7fafe]"
-                    >
-                      <input
-                        type="checkbox"
-                        name="weekdays"
-                        value={d.value}
-                        className="h-3.5 w-3.5 rounded border-[#dce2ec]"
-                      />
-                      <span>{d.shortLabel}</span>
-                    </label>
+                      value={d.value}
+                      label={d.shortLabel}
+                    />
                   ))}
                 </div>
               </div>
@@ -1284,36 +1276,37 @@ export function ScheduleWorkspace({
                   <input type="hidden" name="sessionId" value={modal.session.id} />
 
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block">
+                    <div className="block">
                       <span className="mb-1 block text-xs font-medium text-[#304357]">
                         Tanggal
                       </span>
-                      <input
+                      <DatePicker
                         name="sessionDate"
-                        type="date"
                         required
                         defaultValue={modal.session.sessionDate}
-                        className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
+                        ariaLabel="Tanggal sesi"
                       />
-                    </label>
+                    </div>
 
-                    <label className="block">
+                    <div className="block">
                       <span className="mb-1 block text-xs font-medium text-[#304357]">
                         Mentor
                       </span>
-                      <select
+                      <SelectField
                         name="mentorId"
                         defaultValue={modal.session.mentorId ?? ""}
-                        className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                      >
-                        <option value="">Belum ditetapkan</option>
-                        {workspace.mentors.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.fullName}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        placeholder="Belum ditetapkan"
+                        ariaLabel="Mentor sesi"
+                        options={[
+                          { value: "", label: "Belum ditetapkan" },
+                          ...workspace.mentors.map((m) => ({
+                            value: m.id,
+                            label: m.fullName,
+                          })),
+                        ]}
+                        className="text-xs"
+                      />
+                    </div>
 
                     <label className="block">
                       <span className="mb-1 block text-xs font-medium text-[#304357]">
@@ -1341,19 +1334,21 @@ export function ScheduleWorkspace({
                       />
                     </label>
 
-                    <label className="block">
+                    <div className="block">
                       <span className="mb-1 block text-xs font-medium text-[#304357]">
                         Mode
                       </span>
-                      <select
+                      <SelectField
                         name="mode"
                         defaultValue={modal.session.mode}
-                        className="w-full rounded-lg border border-[#dce2ec] px-3 py-2 text-xs focus:border-[#235F9C] focus:outline-none"
-                      >
-                        <option value="offline">Offline</option>
-                        <option value="online">Online</option>
-                      </select>
-                    </label>
+                        ariaLabel="Mode sesi"
+                        options={[
+                          { value: "offline", label: "Offline" },
+                          { value: "online", label: "Online" },
+                        ]}
+                        className="text-xs"
+                      />
+                    </div>
 
                     <label className="block">
                       <span className="mb-1 block text-xs font-medium text-[#304357]">
@@ -1439,5 +1434,41 @@ export function ScheduleWorkspace({
         </div>
       )}
     </div>
+  );
+}
+
+function GroupActiveCheckbox({ defaultChecked }: { defaultChecked: boolean }) {
+  const [checked, setChecked] = useState(defaultChecked);
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#304357] select-none">
+      <input type="hidden" name="isActive" value={checked ? "true" : ""} />
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(v) => setChecked(Boolean(v))}
+        aria-label="Kelompok kelas aktif"
+      />
+      Kelompok kelas aktif
+    </label>
+  );
+}
+
+function WeekdayCheckbox({
+  value,
+  label,
+}: {
+  value: number;
+  label: string;
+}) {
+  const [checked, setChecked] = useState(false);
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dce2ec] px-2.5 py-1.5 text-xs text-[#304357] select-none hover:bg-[#f7fafe]">
+      {checked ? <input type="hidden" name="weekdays" value={String(value)} /> : null}
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(v) => setChecked(Boolean(v))}
+        aria-label={label}
+      />
+      <span>{label}</span>
+    </label>
   );
 }

@@ -16,6 +16,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  Settings,
   ShieldCheck,
   UserCog,
   Users,
@@ -59,6 +60,8 @@ function renderIcon(icon: NavItem["icon"]) {
       return <ShieldCheck className={cls} />;
     case "users":
       return <UserCog className={cls} />;
+    case "settings":
+      return <Settings className={cls} />;
   }
 }
 

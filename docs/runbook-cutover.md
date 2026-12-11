@@ -7,9 +7,10 @@ Never commit real `.xlsx` files or real student data to Git. Rehearse all steps 
 
 1. Sign in at `/login` with the Founder account.
 2. Confirm `APP_TIMEZONE=Asia/Jakarta` is set on the server.
-3. Confirm `/dashboard/payments` and `/dashboard/students` open cleanly with 0 errors.
+3. Open `/dashboard/settings` (**Pengaturan**) to verify academy details (`app_settings`: course name, address, bank, phone, email, founder) and active **Programs** (`is_active` toggles are managed here, not only via SQL).
+4. Confirm `/dashboard/payments` and `/dashboard/students` open cleanly with 0 errors.
 
-**Check:** Sidebar shows all Founder menus (`Pendaftaran`, `Data siswa`, `Pembayaran`, `Jadwal kelas`, `Keuangan`, `Mentor & kehadiran`, `Ekspor laporan`, `Audit log`, `Pengguna & peran`).
+**Check:** Sidebar shows all Founder menus (`Ringkasan`, `Pendaftaran`, `Data siswa`, `Pembayaran`, `Jadwal kelas`, `Keuangan`, `Mentor & kehadiran`, `Ekspor laporan`, `Audit log`, `Pengguna & peran`, `Pengaturan`).
 
 ---
 
@@ -105,4 +106,5 @@ Never commit real `.xlsx` files or real student data to Git. Rehearse all steps 
 | Opening bills sum (`Saldo awal`) | Matches cutover unpaid total (`Rp 15.450.000`) | [ ] |
 | Regular bills (`Reguler`) | `1` per eligible active enrollment (`43`), repeat-safe | [ ] |
 | User accounts (`Pengguna & peran`) | Founder, Admin, Mentors active & verified | [ ] |
-| Audit log (`/dashboard/audit`) | Records `opening_balance.set`, `student.import`, `bill.*`, `user.create` | [ ] |
+| Ringkasan dashboard (`/dashboard`) | 4 Founder stat cards & donut chart match opening cash (`Rp 3.400.000`) and generated/opening bills | [ ] |
+| Audit log (`/dashboard/audit`) | Records `opening_balance.set`, `student.import`, `bill.*`, `user.create`, `settings.*` | [ ] |

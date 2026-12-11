@@ -42,7 +42,9 @@ pnpm start
 ## 4. Rehearsal checklist (with fake `.xlsx`)
 
 1. Run [runbook-cutover.md](./runbook-cutover.md) Steps 0–7 on staging using a fake `.xlsx` file (matching the shape in `src/features/students/import/import.test.ts`).
-2. Confirm dry-run preview skips empty rows, flags bad phones, maps `UI/UX Design Advance`, and saves nothing until confirmed.
-3. Confirm `Needs review` drops to `0` after filling class groups and fees.
-4. Confirm opening bills total `Rp 15.450.000`, opening cash = `Rp 3.400.000`, and monthly bill generation is repeat-safe.
-5. Wipe/reset staging before or after rehearsal; never reuse staging credentials in production.
+2. Confirm `/dashboard/settings` (**Pengaturan**) displays and updates Programs (`is_active`) and academy details (`app_settings`).
+3. Confirm dry-run preview skips empty rows, flags bad phones, maps `UI/UX Design Advance`, and saves nothing until confirmed.
+4. Confirm `Needs review` drops to `0` after filling class groups and fees.
+5. Confirm opening bills total `Rp 15.450.000`, opening cash = `Rp 3.400.000`, and monthly bill generation is repeat-safe.
+6. Confirm `/dashboard` (**Ringkasan** — 4 Founder stat cards and donut chart) matches the opening cash and bills totals.
+7. Wipe/reset staging before or after rehearsal; never reuse staging credentials in production.

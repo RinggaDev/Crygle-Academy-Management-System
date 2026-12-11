@@ -14,6 +14,7 @@ export interface NavItem {
     | "teaching"
     | "exports"
     | "users"
+    | "settings"
     | "audit";
   requiredAction?: PermissionAction;
   comingSoon?: boolean;
@@ -88,6 +89,13 @@ const ALL_NAV_ITEMS: readonly NavItem[] = [
     label: "Pengguna & peran",
     href: "/dashboard/users",
     icon: "users",
+    requiredAction: "users:manage",
+  },
+  {
+    id: "settings",
+    label: "Pengaturan",
+    href: "/dashboard/settings",
+    icon: "settings",
     requiredAction: "users:manage",
   },
   // Mentor-only menu items

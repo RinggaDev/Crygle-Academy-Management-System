@@ -20,6 +20,8 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker, MonthPicker, SelectField } from "@/components/ui/pickers";
 import {
   changeBillAmountAction,
   generateMonthlyBillsAction,
@@ -175,29 +177,28 @@ function WhatsappComposerPanel({
       {mode === "reminder" && (
         <div className="space-y-2.5 rounded-xl border border-[#e9ebf0] bg-[#fbfcfd] p-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs">
+            <div className="block text-xs">
               <span className="mb-1 block font-medium text-[#3b404d]">
                 Awal jadwal pembayaran
               </span>
-              <input
-                type="date"
+              <DatePicker
                 value={windowStart}
-                onChange={(e) => setWindowStart(e.target.value)}
-                className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-1.5 text-xs"
+                onChange={setWindowStart}
+                ariaLabel="Awal jadwal pembayaran"
+                clearable={false}
               />
-            </label>
-            <label className="block text-xs">
+            </div>
+            <div className="block text-xs">
               <span className="mb-1 block font-medium text-[#3b404d]">
                 Akhir jadwal pembayaran
               </span>
-              <input
-                type="date"
+              <DatePicker
                 value={windowEnd}
-                min={windowStart}
-                onChange={(e) => setWindowEnd(e.target.value)}
-                className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-1.5 text-xs"
+                onChange={setWindowEnd}
+                ariaLabel="Akhir jadwal pembayaran"
+                clearable={false}
               />
-            </label>
+            </div>
           </div>
           <button
             type="button"
@@ -481,17 +482,16 @@ export function PaymentsWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <input
-            type="month"
-            aria-label="Pilih bulan tagihan"
+          <MonthPicker
+            ariaLabel="Pilih bulan tagihan"
             value={currentFilters.month}
-            onChange={(e) =>
+            onChange={(value) =>
               navigateFilters({
-                month: e.target.value || workspace.currentMonth,
+                month: value || workspace.currentMonth,
                 page: 1,
               })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+            className="w-44"
           />
 
           <button
@@ -661,51 +661,47 @@ export function PaymentsWorkspace({
             />
           </form>
 
-          <select
-            aria-label="Filter kelas"
+          <SelectField
+            ariaLabel="Filter kelas"
             value={currentFilters.classGroupId}
-            onChange={(e) =>
-              navigateFilters({ classGroupId: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ classGroupId: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            <option value="">Semua kelas</option>
-            {workspace.classGroups.map((cg) => (
-              <option key={cg.id} value={cg.id}>
-                {cg.name} · {cg.mentorName ?? "Belum ditentukan"}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua kelas" },
+              ...workspace.classGroups.map((cg) => ({
+                value: cg.id,
+                label: `${cg.name} · ${cg.mentorName ?? "Belum ditentukan"}`,
+              })),
+            ]}
+            className="w-48 text-xs"
+          />
 
-          <select
-            aria-label="Filter status pembayaran"
+          <SelectField
+            ariaLabel="Filter status pembayaran"
             value={currentFilters.status}
-            onChange={(e) =>
-              navigateFilters({ status: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ status: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            {BILL_STATUS_FILTERS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={BILL_STATUS_FILTERS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+            className="w-44 text-xs"
+          />
 
-          <select
-            aria-label="Filter jenis tagihan"
+          <SelectField
+            ariaLabel="Filter jenis tagihan"
             value={currentFilters.billType}
-            onChange={(e) =>
-              navigateFilters({ billType: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ billType: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            {BILL_TYPE_FILTERS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={BILL_TYPE_FILTERS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+            className="w-40 text-xs"
+          />
 
           <span className="ml-auto text-[11px] text-[#727886]">
             {workspace.pagination.totalFiltered} tagihan
@@ -983,18 +979,17 @@ export function PaymentsWorkspace({
                   melebihi periode ini. Aman diulang — tagihan yang sudah ada
                   tidak akan digandakan.
                 </p>
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Periode tagihan
                   </span>
-                  <input
+                  <MonthPicker
                     name="month"
-                    type="month"
                     defaultValue={workspace.selectedMonth}
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                    ariaLabel="Periode tagihan"
                   />
-                </label>
+                </div>
                 <div className="flex justify-end gap-2.5 border-t border-[#f0f1f4] pt-4">
                   <button
                     type="button"
@@ -1026,59 +1021,59 @@ export function PaymentsWorkspace({
                   </div>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block text-xs">
+                  <div className="block text-xs">
                     <span className="mb-1.5 block font-medium text-[#3b404d]">
                       Kelompok kelas
                     </span>
-                    <select
+                    <SelectField
                       name="classGroupId"
+                      defaultValue=""
                       required
-                      className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs"
-                    >
-                      <option value="">Pilih kelas</option>
-                      {workspace.classGroups.map((cg) => (
-                        <option key={cg.id} value={cg.id}>
-                          {cg.name} · {cg.mentorName ?? "Belum ditentukan"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block text-xs">
+                      placeholder="Pilih kelas"
+                      ariaLabel="Kelompok kelas"
+                      options={[
+                        { value: "", label: "Pilih kelas" },
+                        ...workspace.classGroups.map((cg) => ({
+                          value: cg.id,
+                          label: `${cg.name} · ${cg.mentorName ?? "Belum ditentukan"}`,
+                        })),
+                      ]}
+                      className="text-xs"
+                    />
+                  </div>
+                  <div className="block text-xs">
                     <span className="mb-1.5 block font-medium text-[#3b404d]">
                       Bulan tagihan
                     </span>
-                    <input
+                    <MonthPicker
                       name="month"
-                      type="month"
                       defaultValue={workspace.selectedMonth}
                       required
-                      className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                      ariaLabel="Bulan tagihan"
                     />
-                  </label>
-                  <label className="block text-xs">
+                  </div>
+                  <div className="block text-xs">
                     <span className="mb-1.5 block font-medium text-[#3b404d]">
                       Tanggal mulai pembayaran
                     </span>
-                    <input
+                    <DatePicker
                       name="windowStart"
-                      type="date"
                       defaultValue={`${workspace.selectedMonth}-25`}
                       required
-                      className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                      ariaLabel="Tanggal mulai pembayaran"
                     />
-                  </label>
-                  <label className="block text-xs">
+                  </div>
+                  <div className="block text-xs">
                     <span className="mb-1.5 block font-medium text-[#3b404d]">
                       Tanggal akhir pembayaran
                     </span>
-                    <input
+                    <DatePicker
                       name="windowEnd"
-                      type="date"
                       defaultValue={`${workspace.selectedMonth}-28`}
                       required
-                      className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                      ariaLabel="Tanggal akhir pembayaran"
                     />
-                  </label>
+                  </div>
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#727886]">
                   Mengubah jadwal pembayaran dan jatuh tempo seluruh tagihan
@@ -1193,34 +1188,33 @@ export function PaymentsWorkspace({
                         className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
                       />
                     </label>
-                    <label className="block text-xs">
+                    <div className="block text-xs">
                       <span className="mb-1.5 block font-medium text-[#3b404d]">
                         Tanggal pembayaran{" "}
                         <span className="text-[#b73943]">*</span>
                       </span>
-                      <input
+                      <DatePicker
                         name="paidOn"
-                        type="date"
                         defaultValue={workspace.today}
                         required
-                        className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                        ariaLabel="Tanggal pembayaran"
                       />
-                    </label>
-                    <label className="block text-xs">
+                    </div>
+                    <div className="block text-xs">
                       <span className="mb-1.5 block font-medium text-[#3b404d]">
                         Metode pembayaran
                       </span>
-                      <select
+                      <SelectField
                         name="method"
-                        className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs"
-                      >
-                        {PAYMENT_METHODS.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        defaultValue={PAYMENT_METHODS[0]}
+                        ariaLabel="Metode pembayaran"
+                        options={PAYMENT_METHODS.map((m) => ({
+                          value: m,
+                          label: m,
+                        }))}
+                        className="text-xs"
+                      />
+                    </div>
                     <label className="block text-xs">
                       <span className="mb-1.5 block font-medium text-[#3b404d]">
                         Catatan / referensi transfer
@@ -1522,14 +1516,7 @@ export function PaymentsWorkspace({
                   />
                 </label>
                 {!modal.bill.isOpening && (
-                  <label className="flex items-center gap-2 text-xs text-[#3b404d]">
-                    <input
-                      type="checkbox"
-                      name="updateMonthlyFee"
-                      className="h-3.5 w-3.5 rounded accent-[#235F9C]"
-                    />
-                    Gunakan juga sebagai tarif bulanan siswa berikutnya
-                  </label>
+                  <UpdateMonthlyFeeCheckbox />
                 )}
                 <div className="flex justify-end gap-2.5 border-t border-[#f0f1f4] pt-4">
                   <button
@@ -1712,21 +1699,20 @@ export function PaymentsWorkspace({
                       </div>
                     )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block text-xs">
+                      <div className="block text-xs">
                         <span className="mb-1 block font-medium text-[#3b404d]">
                           Bulan efektif cutover
                         </span>
-                        <input
+                        <MonthPicker
                           name="effectiveMonth"
-                          type="month"
                           defaultValue={
                             workspace.openingBalance?.effectiveMonth ??
                             workspace.selectedMonth
                           }
                           required
-                          className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs"
+                          ariaLabel="Bulan efektif cutover"
                         />
-                      </label>
+                      </div>
                       <label className="block text-xs">
                         <span className="mb-1 block font-medium text-[#3b404d]">
                           Saldo kas awal (Rp)
@@ -1778,40 +1764,42 @@ export function PaymentsWorkspace({
                       {openingBillState.error}
                     </div>
                   )}
-                  <label className="block text-xs">
+                  <div className="block text-xs">
                     <span className="mb-1 block font-medium text-[#3b404d]">
                       Siswa &amp; kelas
                     </span>
-                    <select
+                    <SelectField
                       name="enrollmentId"
+                      defaultValue=""
                       required
-                      className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs"
-                    >
-                      <option value="">Pilih siswa</option>
-                      {workspace.cutoverEnrollments.map((opt) => (
-                        <option key={opt.enrollmentId} value={opt.enrollmentId}>
-                          {opt.studentName} ·{" "}
-                          {opt.classGroupName ?? opt.programName}
-                          {opt.hasOpeningBill && opt.openingAmount
-                            ? ` (saldo awal: ${formatRupiah(opt.openingAmount)})`
-                            : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      placeholder="Pilih siswa"
+                      ariaLabel="Siswa dan kelas"
+                      options={[
+                        { value: "", label: "Pilih siswa" },
+                        ...workspace.cutoverEnrollments.map((opt) => ({
+                          value: opt.enrollmentId,
+                          label: `${opt.studentName} · ${opt.classGroupName ?? opt.programName}${
+                            opt.hasOpeningBill && opt.openingAmount
+                              ? ` (saldo awal: ${formatRupiah(opt.openingAmount)})`
+                              : ""
+                          }`,
+                        })),
+                      ]}
+                      className="text-xs"
+                    />
+                  </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block text-xs">
+                    <div className="block text-xs">
                       <span className="mb-1 block font-medium text-[#3b404d]">
                         Bulan cutover
                       </span>
-                      <input
+                      <MonthPicker
                         name="cutoverMonth"
-                        type="month"
                         defaultValue={workspace.selectedMonth}
                         required
-                        className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs"
+                        ariaLabel="Bulan cutover"
                       />
-                    </label>
+                    </div>
                     <label className="block text-xs">
                       <span className="mb-1 block font-medium text-[#3b404d]">
                         Nominal tunggakan awal (Rp)
@@ -1863,5 +1851,24 @@ export function PaymentsWorkspace({
         </div>
       )}
     </div>
+  );
+}
+
+function UpdateMonthlyFeeCheckbox() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#3b404d] select-none">
+      <input
+        type="hidden"
+        name="updateMonthlyFee"
+        value={checked ? "on" : ""}
+      />
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(v) => setChecked(Boolean(v))}
+        aria-label="Gunakan juga sebagai tarif bulanan siswa berikutnya"
+      />
+      Gunakan juga sebagai tarif bulanan siswa berikutnya
+    </label>
   );
 }

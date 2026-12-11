@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, Send } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SelectField } from "@/components/ui/pickers";
 import { PROGRAMS, SESSION_MODES } from "@/features/admissions/constants";
 
 interface SubmitResponse {
@@ -20,6 +22,9 @@ export function PublicRegistrationForm() {
     studentName: string;
     program: string;
   } | null>(null);
+  const [program, setProgram] = useState("");
+  const [mode, setMode] = useState("");
+  const [consentGiven, setConsentGiven] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +66,9 @@ export function PublicRegistrationForm() {
       }
 
       form.reset();
+      setProgram("");
+      setMode("");
+      setConsentGiven(false);
       setSubmittedInfo({
         studentName: payload.studentName.trim(),
         program: payload.program,
@@ -212,23 +220,17 @@ export function PublicRegistrationForm() {
             >
               Program pilihan <span className="text-[#b73943]">*</span>
             </label>
-            <select
+            <SelectField
               id="program"
               name="program"
-              defaultValue=""
+              value={program}
+              onValueChange={setProgram}
               required
-              aria-invalid={Boolean(fieldErrors.program)}
-              className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2.5 text-xs text-[#20232c] outline-none transition focus:border-[#235F9C] focus:ring-3 focus:ring-[#f0f5fa]"
-            >
-              <option value="" disabled>
-                Pilih program kursus
-              </option>
-              {PROGRAMS.map((program) => (
-                <option key={program} value={program}>
-                  {program}
-                </option>
-              ))}
-            </select>
+              placeholder="Pilih program kursus"
+              ariaLabel="Program pilihan"
+              options={PROGRAMS.map((p) => ({ value: p, label: p }))}
+              className="text-xs"
+            />
             {fieldErrors.program && (
               <p className="mt-1 text-[11px] text-[#b44954]">
                 {fieldErrors.program}
@@ -261,19 +263,19 @@ export function PublicRegistrationForm() {
               Preferensi belajar{" "}
               <span className="text-[#9195a1]">(opsional)</span>
             </label>
-            <select
+            <SelectField
               id="mode"
               name="mode"
-              defaultValue=""
-              className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2.5 text-xs text-[#20232c] outline-none transition focus:border-[#235F9C] focus:ring-3 focus:ring-[#f0f5fa]"
-            >
-              <option value="">Belum ditentukan</option>
-              {SESSION_MODES.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+              value={mode}
+              onValueChange={setMode}
+              placeholder="Belum ditentukan"
+              ariaLabel="Preferensi belajar"
+              options={[
+                { value: "", label: "Belum ditentukan" },
+                ...SESSION_MODES.map((m) => ({ value: m.value, label: m.label })),
+              ]}
+              className="text-xs"
+            />
             {fieldErrors.mode && (
               <p className="mt-1 text-[11px] text-[#b44954]">
                 {fieldErrors.mode}
@@ -326,9 +328,15 @@ export function PublicRegistrationForm() {
         <div className="rounded-xl border border-[#e9ebf0] bg-[#fbfcfd] p-4">
           <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#505563]">
             <input
+              type="hidden"
               name="consentGiven"
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#dfe2e9] accent-[#235F9C]"
+              value={consentGiven ? "on" : ""}
+            />
+            <Checkbox
+              checked={consentGiven}
+              onCheckedChange={(checked) => setConsentGiven(Boolean(checked))}
+              aria-label="Persetujuan pendaftaran"
+              className="mt-0.5"
             />
             <span>
               Saya menyetujui bahwa data pada formulir ini benar dan dapat

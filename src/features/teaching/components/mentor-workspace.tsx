@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { MonthPicker, SelectField } from "@/components/ui/pickers";
 import { formatDateId, formatMonthLabelId } from "@/lib/dates";
 import { saveSessionJournalAction, type TeachingActionResult } from "../actions";
 import {
@@ -210,26 +211,25 @@ export function MentorWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="month"
-            aria-label="Bulan pembelajaran"
+          <MonthPicker
+            ariaLabel="Bulan pembelajaran"
             value={currentFilters.month}
-            onChange={(e) => applyFilters({ month: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs text-[#20232c] focus:border-[#235F9C] focus:outline-none"
+            onChange={(value) => applyFilters({ month: value })}
+            className="w-44"
           />
-          <select
-            aria-label="Filter kelompok kelas"
+          <SelectField
+            ariaLabel="Filter kelompok kelas"
             value={currentFilters.classGroupId}
-            onChange={(e) => applyFilters({ classGroupId: e.target.value })}
-            className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs text-[#20232c] focus:border-[#235F9C] focus:outline-none"
-          >
-            <option value="">Semua kelas saya</option>
-            {workspace.groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={(value) => applyFilters({ classGroupId: value })}
+            options={[
+              { value: "", label: "Semua kelas saya" },
+              ...workspace.groups.map((g) => ({
+                value: g.id,
+                label: g.name,
+              })),
+            ]}
+            className="w-48 text-xs"
+          />
         </div>
       </div>
 
@@ -447,19 +447,20 @@ export function MentorWorkspace({
                 className="w-full rounded-lg border border-[#dce2ec] py-1.5 pr-3 pl-8 text-xs focus:border-[#235F9C] focus:outline-none"
               />
             </div>
-            <select
-              aria-label="Filter status peserta"
+            <SelectField
+              ariaLabel="Filter status peserta"
               value={studentStatus}
-              onChange={(e) => setStudentStatus(e.target.value)}
-              className="rounded-lg border border-[#dce2ec] px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
-            >
-              <option value="active">Aktif</option>
-              <option value="pending">Menunggu</option>
-              <option value="graduated">Lulus</option>
-              <option value="rejected">Reject</option>
-              <option value="stopped">Nonaktif</option>
-              <option value="all">Semua status</option>
-            </select>
+              onValueChange={setStudentStatus}
+              options={[
+                { value: "active", label: "Aktif" },
+                { value: "pending", label: "Menunggu" },
+                { value: "graduated", label: "Lulus" },
+                { value: "rejected", label: "Reject" },
+                { value: "stopped", label: "Nonaktif" },
+                { value: "all", label: "Semua status" },
+              ]}
+              className="w-44 text-xs"
+            />
           </div>
 
           <div className="overflow-x-auto">

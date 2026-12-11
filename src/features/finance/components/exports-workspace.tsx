@@ -12,6 +12,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { MonthPicker } from "@/components/ui/pickers";
 import { formatMonthLabelId } from "@/lib/dates";
 import { freezeMonthSummaryAction, type FinanceActionResult } from "../actions";
 import type { ExportsWorkspaceData } from "../queries";
@@ -53,14 +54,13 @@ export function ExportsWorkspace({
           </p>
         </div>
 
-        <input
-          type="month"
-          aria-label="Bulan ekspor"
+        <MonthPicker
+          ariaLabel="Bulan ekspor"
           value={workspace.selectedMonth}
-          onChange={(e) =>
-            router.replace(`/dashboard/exports?month=${e.target.value}`)
+          onChange={(value) =>
+            router.replace(`/dashboard/exports?month=${value}`)
           }
-          className="rounded-lg border border-[#dce2ec] bg-white px-3 py-1.5 text-xs focus:border-[#235F9C] focus:outline-none"
+          className="w-44"
         />
       </div>
 

@@ -18,6 +18,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker, MonthPicker, SelectField } from "@/components/ui/pickers";
 import {
   createClassGroupAction,
   type AdmissionsActionResult,
@@ -537,61 +539,58 @@ export function StudentsDirectory({
             />
           </form>
 
-          <select
-            aria-label="Filter kelas"
+          <SelectField
+            ariaLabel="Filter kelas"
             value={currentFilters.classGroupId}
-            onChange={(e) =>
-              navigateFilters({ classGroupId: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ classGroupId: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            <option value="">Semua kelas</option>
-            {workspace.classGroups.map((cg) => (
-              <option key={cg.id} value={cg.id}>
-                {cg.name} · {cg.mentorName ?? "Belum ditentukan"}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua kelas" },
+              ...workspace.classGroups.map((cg) => ({
+                value: cg.id,
+                label: `${cg.name} · ${cg.mentorName ?? "Belum ditentukan"}`,
+              })),
+            ]}
+            className="w-48 text-xs"
+          />
 
-          <select
-            aria-label="Filter program"
+          <SelectField
+            ariaLabel="Filter program"
             value={currentFilters.programId}
-            onChange={(e) =>
-              navigateFilters({ programId: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ programId: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            <option value="">Semua program</option>
-            {workspace.programs.map((pr) => (
-              <option key={pr.id} value={pr.id}>
-                {pr.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua program" },
+              ...workspace.programs.map((pr) => ({
+                value: pr.id,
+                label: pr.name,
+              })),
+            ]}
+            className="w-44 text-xs"
+          />
 
-          <select
-            aria-label="Filter status siswa"
+          <SelectField
+            ariaLabel="Filter status siswa"
             value={currentFilters.status}
-            onChange={(e) =>
-              navigateFilters({ status: e.target.value, page: 1 })
+            onValueChange={(value) =>
+              navigateFilters({ status: value, page: 1 })
             }
-            className="rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-          >
-            {INBOX_STATUS_FILTERS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={INBOX_STATUS_FILTERS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+            }))}
+            className="w-44 text-xs"
+          />
 
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#dfe2e9] bg-[#fbfcfd] px-3 py-2 text-xs font-medium text-[#505563] select-none">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={currentFilters.needsReview}
-              onChange={(e) =>
-                navigateFilters({ needsReview: e.target.checked, page: 1 })
+              onCheckedChange={(checked) =>
+                navigateFilters({ needsReview: Boolean(checked), page: 1 })
               }
-              className="h-3.5 w-3.5 rounded accent-[#235F9C]"
+              aria-label="Filter perlu ditinjau"
             />
             Perlu ditinjau
           </label>
@@ -677,11 +676,6 @@ export function StudentsDirectory({
                           </b>
                           <small className="mt-0.5 block text-[11px] text-[#727886]">
                             {row.grade || "Kelas sekolah belum diisi"}
-                          </small>
-                          <small className="mt-0.5 block text-[11px] text-[#727886]">
-                            {row.registrationReferenceCode
-                              ? `Form ${row.registrationReferenceCode} · ${row.programName}`
-                              : row.programName}
                           </small>
                         </div>
                       </div>
@@ -958,25 +952,27 @@ export function StudentsDirectory({
                   />
                 </label>
 
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Program <span className="text-[#b73943]">*</span>
                   </span>
-                  <select
+                  <SelectField
                     name="programId"
                     value={selectedProgramId}
-                    onChange={(e) => setSelectedProgramId(e.target.value)}
+                    onValueChange={setSelectedProgramId}
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                  >
-                    <option value="">Pilih program</option>
-                    {workspace.programs.map((pr) => (
-                      <option key={pr.id} value={pr.id}>
-                        {pr.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    placeholder="Pilih program"
+                    ariaLabel="Program"
+                    options={[
+                      { value: "", label: "Pilih program" },
+                      ...workspace.programs.map((pr) => ({
+                        value: pr.id,
+                        label: pr.name,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
+                </div>
 
                 <div className="block text-xs">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -995,19 +991,21 @@ export function StudentsDirectory({
                       + Buat kelas baru
                     </button>
                   </div>
-                  <select
+                  <SelectField
                     name="classGroupId"
                     value={selectedGroupId}
-                    onChange={(e) => handleGroupSelectChange(e.target.value)}
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                  >
-                    <option value="">Pilih kelas</option>
-                    {workspace.classGroups.map((cg) => (
-                      <option key={cg.id} value={cg.id}>
-                        {cg.name} · {cg.mentorName ?? "Belum ditentukan"}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={handleGroupSelectChange}
+                    placeholder="Pilih kelas"
+                    ariaLabel="Kelas kursus"
+                    options={[
+                      { value: "", label: "Pilih kelas" },
+                      ...workspace.classGroups.map((cg) => ({
+                        value: cg.id,
+                        label: `${cg.name} · ${cg.mentorName ?? "Belum ditentukan"}`,
+                      })),
+                    ]}
+                    className="text-xs"
+                  />
                 </div>
 
                 <label className="block text-xs">
@@ -1029,75 +1027,69 @@ export function StudentsDirectory({
                   />
                 </label>
 
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Bulan mulai / tagihan pertama{" "}
                     <span className="text-[#b73943]">*</span>
                   </span>
-                  <input
+                  <MonthPicker
                     name="startMonth"
-                    type="month"
                     defaultValue={
                       editingRow?.startMonth ?? workspace.today.slice(0, 7)
                     }
                     required
-                    className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+                    ariaLabel="Bulan mulai"
                   />
-                </label>
+                </div>
 
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Status keikutsertaan{" "}
                     <span className="text-[#b73943]">*</span>
                   </span>
-                  <select
+                  <SelectField
                     name="status"
                     value={statusDraft}
-                    onChange={(e) =>
-                      handleStatusSelectChange(
-                        e.target.value as EnrollmentStatus
-                      )
+                    onValueChange={(value) =>
+                      handleStatusSelectChange(value as EnrollmentStatus)
                     }
-                    className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                  >
-                    {allowedFormStatuses.map((st) => (
-                      <option key={st} value={st}>
-                        {ENROLLMENT_STATUS_LABELS[st]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    ariaLabel="Status keikutsertaan"
+                    options={allowedFormStatuses.map((st) => ({
+                      value: st,
+                      label: ENROLLMENT_STATUS_LABELS[st],
+                    }))}
+                    className="text-xs"
+                  />
+                </div>
 
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Tanggal pendaftaran
                   </span>
-                  <input
+                  <DatePicker
                     name="registeredOn"
-                    type="date"
                     defaultValue={
                       editingRow
                         ? (editingRow.registeredOn ?? "")
                         : workspace.today
                     }
-                    className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+                    ariaLabel="Tanggal pendaftaran"
                   />
-                </label>
+                </div>
 
-                <label className="block text-xs">
+                <div className="block text-xs">
                   <span className="mb-1.5 block font-medium text-[#3b404d]">
                     Tanggal mulai mengikuti kelas
                   </span>
-                  <input
+                  <DatePicker
                     name="courseStartedOn"
-                    type="date"
                     defaultValue={editingRow?.courseStartedOn ?? ""}
-                    className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+                    ariaLabel="Tanggal mulai mengikuti kelas"
                   />
-                </label>
+                </div>
 
                 {isTerminalEnrollmentStatus(statusDraft) && (
-                  <label className="block text-xs">
+                  <div className="block text-xs">
                     <span className="mb-1.5 block font-medium text-[#3b404d]">
                       {statusDraft === "graduated"
                         ? "Tanggal lulus / selesai"
@@ -1106,11 +1098,10 @@ export function StudentsDirectory({
                         <span className="text-[#b73943]">*</span>
                       )}
                     </span>
-                    <input
+                    <DatePicker
                       name="finishedOn"
-                      type="date"
                       value={finishedOnDraft}
-                      onChange={(e) => setFinishedOnDraft(e.target.value)}
+                      onChange={setFinishedOnDraft}
                       required={
                         statusDraft === "graduated" &&
                         !(
@@ -1118,9 +1109,9 @@ export function StudentsDirectory({
                           editingRow.status === "graduated"
                         )
                       }
-                      className="w-full rounded-lg border border-[#dfe2e9] px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
+                      ariaLabel="Tanggal selesai"
                     />
-                  </label>
+                  </div>
                 )}
               </div>
 
@@ -1278,19 +1269,21 @@ export function StudentsDirectory({
                     + Buat kelas baru
                   </button>
                 </div>
-                <select
+                <SelectField
                   name="classGroupId"
                   defaultValue={reviewFixRow.classGroupId ?? ""}
                   required
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                >
-                  <option value="">Pilih kelompok kelas</option>
-                  {workspace.classGroups.map((cg) => (
-                    <option key={cg.id} value={cg.id}>
-                      {cg.name} · {cg.mentorName ?? "Belum ditentukan"}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Pilih kelompok kelas"
+                  ariaLabel="Kelompok kelas"
+                  options={[
+                    { value: "", label: "Pilih kelompok kelas" },
+                    ...workspace.classGroups.map((cg) => ({
+                      value: cg.id,
+                      label: `${cg.name} · ${cg.mentorName ?? "Belum ditentukan"}`,
+                    })),
+                  ]}
+                  className="text-xs"
+                />
               </div>
 
               <label className="block text-xs">
@@ -1389,41 +1382,43 @@ export function StudentsDirectory({
                 />
               </label>
 
-              <label className="block text-xs">
+              <div className="block text-xs">
                 <span className="mb-1.5 block font-medium text-[#3b404d]">
                   Program <span className="text-[#b73943]">*</span>
                 </span>
-                <select
+                <SelectField
                   name="programId"
                   defaultValue={selectedProgramId || workspace.programs[0]?.id}
                   required
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                >
-                  {workspace.programs.map((pr) => (
-                    <option key={pr.id} value={pr.id}>
-                      {pr.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  ariaLabel="Program"
+                  options={workspace.programs.map((pr) => ({
+                    value: pr.id,
+                    label: pr.name,
+                  }))}
+                  className="text-xs"
+                />
+              </div>
 
-              <label className="block text-xs">
+              <div className="block text-xs">
                 <span className="mb-1.5 block font-medium text-[#3b404d]">
                   Mentor pengajar <span className="text-[#b73943]">*</span>
                 </span>
-                <select
+                <SelectField
                   name="mentorId"
+                  defaultValue=""
                   required
-                  className="w-full rounded-lg border border-[#dfe2e9] bg-white px-3 py-2 text-xs text-[#20232c] outline-none focus:border-[#235F9C]"
-                >
-                  <option value="">Pilih mentor</option>
-                  {workspace.mentors.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.fullName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  placeholder="Pilih mentor"
+                  ariaLabel="Mentor pengajar"
+                  options={[
+                    { value: "", label: "Pilih mentor" },
+                    ...workspace.mentors.map((m) => ({
+                      value: m.id,
+                      label: m.fullName,
+                    })),
+                  ]}
+                  className="text-xs"
+                />
+              </div>
 
               <label className="block text-xs">
                 <span className="mb-1.5 block font-medium text-[#3b404d]">

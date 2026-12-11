@@ -684,6 +684,8 @@ Branch: create task-10-security from main (after Task 9 is merged).
 
 Read: AGENTS.md, .agents/README.md, 00, 02, 03, 04, 05 (security basics), and all migrations, actions and routes in the code.
 
+Also add a simple read-only audit log viewer at /dashboard/audit (Founder and Admin can read, Mentor refused). Paginated table with filters by date and action type. No new libraries.
+
 Do:
 1. Audit coverage: list every action that changes payments, students, enrollments, bills, expenses, settings, users or months.
    For each, show the audit row it writes (who, when, what, reason). Add the missing ones. Add a test that fails when a

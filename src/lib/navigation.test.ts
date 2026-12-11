@@ -5,6 +5,7 @@ describe("AUTH-4 role-based sidebar navigation", () => {
   it("AUTH-4 Founder sees users, finance, exports, and staff modules, not mentor-only items", () => {
     const ids = getNavItemsForRole("founder").map((i) => i.id);
     expect(ids).toContain("users");
+    expect(ids).toContain("settings");
     expect(ids).toContain("finance");
     expect(ids).toContain("exports");
     expect(ids).toContain("admissions");
@@ -18,6 +19,7 @@ describe("AUTH-4 role-based sidebar navigation", () => {
     expect(ids).toContain("payments");
     expect(ids).toContain("audit");
     expect(ids).not.toContain("users");
+    expect(ids).not.toContain("settings");
     expect(ids).not.toContain("finance");
     expect(ids).not.toContain("exports");
     expect(ids).not.toContain("mentor-classes");
